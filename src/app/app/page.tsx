@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, FileText, LogOut } from "lucide-react";
+import { ArrowRight, FileText, LogOut, QrCode } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { OutletSettingsForm, OutletSetupForm } from "@/components/outlet-forms";
+import { BudgetBar } from "@/components/budget-bar";
 import type { OutletRecord, OutletRole } from "@/lib/outlet-validation";
-import { formatPaiseToINR } from "@/lib/pricing";
-import { formatIstDate, formatWindowRangeIst, getNextEligibleReturnDate } from "@/lib/schedule";
+import {
+  formatIstDate,
+  formatWindowRangeIst,
+  getIstParts,
+  getNextEligibleReturnDate,
+  isExistingWindowOpenNow,
+} from "@/lib/schedule";
 
 export const metadata: Metadata = {
-  title: "Outlet Workspace",
-  description: "Authenticated HouseHour owner outlet setup, return offer, and staff counter walkthrough.",
+  title: "Outlet Overview",
   robots: { index: false, follow: false },
 };
 
@@ -27,7 +32,6 @@ interface StaffApprovedTerms {
   name: string;
   qualifying_purchase: string;
   reward_item: string;
-  guest_terms: string;
   period_start_date: string;
   period_end_date: string;
   start_time_local: string;
@@ -38,18 +42,14 @@ interface StaffApprovedTerms {
 
 export default async function AppHomePage() {
   const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    redirect("/sign-in");
-  }
+  if (!supabase) redirect("/sign-in");
 
   const {
     data: { user },
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (authError || !user) {
-    redirect("/sign-in?next=/app");
-  }
+  if (authError || !user) redirect("/sign-in?next=/app");
 
   const { data: rawMemberships } = await supabase
     .from("outlet_members")
@@ -60,12 +60,18 @@ export default async function AppHomePage() {
 
   const memberships = (rawMemberships ?? []) as unknown as MembershipRow[];
   const activeMembership = memberships.find((m) => m.outlet !== null) ?? null;
+  const serverNow = new Date();
+  const todayIst = getIstParts(serverNow).isoDate;
 
   let ownerCampaign: { status: string; active_version_id: string | null; draft_version_id: string | null } | null = null;
   let ownerVersion: {
     id: string;
     version_number: number;
     state: string;
+    name: string;
+    qualifying_purchase: string;
+    reward_item: string;
+    reward_cost_paise: number | null;
     period_start_date: string;
     period_end_date: string;
     start_time_local: string;
@@ -99,7 +105,7 @@ export default async function AppHomePage() {
         const { data: v } = await supabase
           .from("campaign_versions")
           .select(
-            "id, version_number, state, period_start_date, period_end_date, start_time_local, end_time_local, active_dates, comparison_dates"
+            "id, version_number, state, name, qualifying_purchase, reward_item, reward_cost_paise, period_start_date, period_end_date, start_time_local, end_time_local, active_dates, comparison_dates"
           )
           .eq("id", targetVersionId)
           .maybeSingle();
@@ -116,215 +122,234 @@ export default async function AppHomePage() {
   }
 
   const nextReturnDate =
-    ownerVersion && ownerVersion.active_dates
+    ownerVersion?.active_dates
       ? getNextEligibleReturnDate(
           ownerVersion.active_dates.filter(
             (d) => !(ownerVersion?.comparison_dates ?? []).includes(d)
           ),
-          new Date(),
+          serverNow,
           ownerVersion.period_start_date,
           ownerVersion.period_end_date
         )
       : null;
 
+  const existingOpen =
+    ownerVersion && ownerVersion.state === "approved"
+      ? isExistingWindowOpenNow(
+          {
+            activeDates: ownerVersion.active_dates,
+            comparisonDates: ownerVersion.comparison_dates,
+            startTimeLocal: ownerVersion.start_time_local,
+            endTimeLocal: ownerVersion.end_time_local,
+          },
+          serverNow
+        )
+      : null;
+
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-14 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-[var(--border)]">
+    <div className="mx-auto max-w-[1180px] px-5 sm:px-6 py-10 sm:py-12 space-y-10">
+      {/* Compact Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-[var(--border)]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-1">
-            {activeMembership
-              ? activeMembership.role === "owner"
-                ? "Owner workspace"
-                : "Staff view (read-only)"
-              : "First-time setup"}
+          <p className="text-xs font-semibold text-[var(--clay)] tabular-nums mb-1">
+            {formatIstDate(todayIst)} · Asia/Kolkata
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-normal text-[var(--ink)]">
-            {activeMembership?.outlet ? activeMembership.outlet.name : "Your café outlet"}
+          <h1 className="font-display text-3xl sm:text-5xl font-normal text-[var(--ink)] tracking-[-0.015em]">
+            {activeMembership?.outlet ? activeMembership.outlet.name : "Set up your café"}
           </h1>
           <p className="text-xs text-[var(--ink-muted)] mt-1">
-            Signed in as <span className="font-medium text-[var(--ink)]">{user.email}</span>
+            {activeMembership
+              ? `${activeMembership.role === "owner" ? "Owner" : "Staff (read-only)"} · ${user.email}`
+              : user.email}
           </p>
         </div>
 
-        <form action="/auth/sign-out" method="post">
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 border border-[var(--border-strong)] text-xs sm:text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            Sign out
-          </button>
-        </form>
+        <div className="flex flex-wrap items-center gap-2">
+          {activeMembership?.outlet && (
+            <Link
+              href="/app/counter"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+            >
+              <QrCode className="h-4 w-4" aria-hidden="true" />
+              Open counter
+            </Link>
+          )}
+          <form action="/auth/sign-out" method="post">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
 
-      {/* Case 1: Owner without an outlet yet */}
+      {/* Case 1: New Owner without outlet */}
       {!activeMembership?.outlet && <OutletSetupForm />}
 
-      {/* Case 2: Owner with saved outlet */}
+      {/* Case 2: Owner overview — offer summary LEFT, single budget panel RIGHT */}
       {activeMembership?.outlet && activeMembership.role === "owner" && (
-        <div className="space-y-6">
-          {/* Primary Phase 2 action card */}
+        <div className="space-y-10">
           {!ownerVersion ? (
-            <div className="border border-[var(--accent)] bg-[var(--accent-tint)]/60 p-6 rounded-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                  Return offer · Not set up yet
-                </p>
-                <h2 className="font-display text-2xl font-normal text-[var(--ink)] mt-1">
-                  Create your Wednesday return offer
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[var(--border)] pb-10">
+              <div className="lg:col-span-7 space-y-4">
+                <p className="text-xs font-semibold text-[var(--clay)]">First step</p>
+                <h2 className="font-display text-3xl font-normal text-[var(--ink)]">
+                  Create your weekly return offer
                 </h2>
-                <p className="text-sm text-[var(--ink-muted)] mt-1">
-                  Pick active dates, check your cap and break-even, approve terms and generate
-                  the editor brief.
+                <p className="text-base text-[var(--ink-muted)] leading-relaxed max-w-xl">
+                  Pick your active Wednesday dates, set a reward budget cap, check how many
+                  extra paid orders cover the cost, and approve the terms for your editors.
+                </p>
+                <Link
+                  href="/app/offer"
+                  className="inline-flex items-center gap-2 min-h-[48px] px-6 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+                >
+                  Create return offer
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+              <div className="lg:col-span-5 bg-[var(--surface-soft)] border border-[var(--border)] p-6 rounded-sm space-y-2 text-sm">
+                <p className="font-semibold text-[var(--ink)]">No recorded commitments yet</p>
+                <p className="text-[var(--ink-muted)] leading-relaxed">
+                  Authenticated accounts never show fictional performance charts. Real balances
+                  appear here once you approve an offer and issue passes at the counter.
                 </p>
               </div>
-              <Link
-                href="/app/offer"
-                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-[var(--accent)] text-[#FAF9F6] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)] shrink-0"
-              >
-                Create return offer
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
             </div>
           ) : (
-            <div className="border border-[var(--border-strong)] bg-[var(--surface-raised)] p-6 rounded-sm space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                    Offer v{ownerVersion.version_number} ·{" "}
-                    {(ownerCampaign?.status ?? ownerVersion.state).toUpperCase()}
-                  </p>
-                  <h2 className="font-display text-2xl font-normal text-[var(--ink)] mt-0.5">
-                    {nextReturnDate
-                      ? `Next eligible: ${formatIstDate(nextReturnDate)}`
-                      : "No future return date"}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-[var(--border)] pb-10">
+              {/* LEFT: Concise offer summary */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-[var(--surface)] text-[var(--ink)] rounded-sm">
+                    {(ownerCampaign?.status ?? ownerVersion.state)} · v{ownerVersion.version_number}
+                  </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-normal text-[var(--ink)]">
+                    {ownerVersion.name}
                   </h2>
                 </div>
-                <div className="flex flex-wrap gap-2">
+
+                <p className="text-base text-[var(--ink)]">
+                  <strong>{ownerVersion.qualifying_purchase}</strong> →{" "}
+                  <strong className="text-[var(--accent)]">{ownerVersion.reward_item}</strong>
+                </p>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[var(--border)] text-sm">
+                  <div>
+                    <dt className="text-xs text-[var(--ink-muted)]">
+                      Valid for existing passes now
+                    </dt>
+                    <dd className="font-semibold text-[var(--ink)] mt-1">
+                      {existingOpen
+                        ? existingOpen.open
+                          ? "Yes — window open now"
+                          : "Closed right now"
+                        : "Draft — not active"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[var(--ink-muted)]">
+                      Next return date for a pass issued today
+                    </dt>
+                    <dd className="font-semibold text-[var(--ink)] mt-1 tabular-nums">
+                      {nextReturnDate ? formatIstDate(nextReturnDate) : "No future return date"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {ownerCampaign?.status === "paused" && (
+                  <p className="text-xs text-[var(--warn-ink)] bg-[var(--warn-bg)] border border-[var(--warn-border)] p-3 rounded-sm leading-relaxed">
+                    <strong>Offer paused:</strong> New invitations and claims are blocked.
+                    Previously issued passes keep their agreed terms and remain redeemable
+                    during their original windows.
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-2.5 pt-2">
+                  <Link
+                    href="/app/counter"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+                  >
+                    <QrCode className="h-4 w-4" aria-hidden="true" />
+                    Go to counter
+                  </Link>
                   <Link
                     href="/app/offer"
-                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 bg-[var(--accent)] text-[#FAF9F6] text-xs sm:text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
                   >
-                    Manage offer
+                    Review / edit offer
                   </Link>
                   <Link
                     href={`/app/brief?versionId=${ownerVersion.id}`}
-                    className="inline-flex items-center gap-1.5 min-h-[42px] px-4 border border-[var(--ink)] text-xs sm:text-sm font-semibold text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
                   >
                     <FileText className="h-4 w-4" aria-hidden="true" />
                     Editor brief
                   </Link>
                 </div>
               </div>
-              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[var(--border)] text-sm tabular-nums">
-                <div>
-                  <dt className="text-xs text-[var(--ink-muted)]">Budget cap</dt>
-                  <dd className="font-semibold text-[var(--ink)]">
-                    {fundingPeriod
-                      ? formatPaiseToINR(Number(fundingPeriod.budget_cap_paise))
-                      : "Draft only"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[var(--ink-muted)]">Spent / reserved</dt>
-                  <dd className="font-semibold text-[var(--ink)]">
-                    {fundingPeriod
-                      ? `${formatPaiseToINR(Number(fundingPeriod.spent_paise))} / ${formatPaiseToINR(Number(fundingPeriod.reserved_paise))}`
-                      : "₹0 / ₹0"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[var(--ink-muted)]">Local window</dt>
-                  <dd className="font-medium text-[var(--ink)]">
-                    {ownerVersion.start_time_local}–{ownerVersion.end_time_local} IST
-                  </dd>
-                </div>
-              </dl>
+
+              {/* RIGHT: Single authoritative budget panel */}
+              <div className="lg:col-span-5 bg-[var(--surface-raised)] border border-[var(--border)] p-6 rounded-sm flex flex-col justify-between">
+                <BudgetBar
+                  capPaise={Number(fundingPeriod?.budget_cap_paise ?? 0)}
+                  spentPaise={Number(fundingPeriod?.spent_paise ?? 0)}
+                  reservedPaise={Number(fundingPeriod?.reserved_paise ?? 0)}
+                  unitCostPaise={
+                    ownerVersion.reward_cost_paise !== null
+                      ? Number(ownerVersion.reward_cost_paise)
+                      : null
+                  }
+                />
+              </div>
             </div>
           )}
 
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 border border-[var(--border)] bg-[var(--surface)]/60 p-5 rounded-sm text-sm">
-            <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Neighbourhood / city</dt>
-              <dd className="font-medium text-[var(--ink)] mt-0.5">
-                {activeMembership.outlet.location}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Time zone</dt>
-              <dd className="font-medium text-[var(--ink)] mt-0.5 tabular-nums">
-                {activeMembership.outlet.timezone}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Quiet period</dt>
-              <dd className="font-medium text-[var(--ink)] mt-0.5">
-                {activeMembership.outlet.quiet_period || "Not specified yet"}
-              </dd>
-            </div>
-          </dl>
-
-          <OutletSettingsForm outlet={activeMembership.outlet} />
-
-          {/* Honest empty state for live guest issuance */}
-          <div className="border border-dashed border-[var(--border-strong)] bg-[var(--bg)] p-6 rounded-sm space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-              Live guest issuance status
-            </p>
-            <h2 className="font-display text-xl text-[var(--ink)]">
-              Zero real commitments yet
-            </h2>
-            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-              Phase 2 stores your offer terms, schedule and budget safeguards. Live QR passes,
-              guest claims, scanning and automated reports are not active in this release.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline underline-offset-4 min-h-[40px]"
-              >
-                Open the separate Wednesday demo (fictional café)
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {/* Outlet settings */}
+          <div className="max-w-3xl space-y-4">
+            <OutletSettingsForm outlet={activeMembership.outlet} />
+            <p className="text-xs text-[var(--ink-muted)]">
+              Want to walk through a fictional café instead?{" "}
+              <Link href="/demo" className="font-semibold text-[var(--accent)] underline underline-offset-4">
+                Open the isolated Wednesday demo
               </Link>
-            </div>
+              .
+            </p>
           </div>
         </div>
       )}
 
-      {/* Case 3: Staff member (read-only approved operational terms ONLY — zero drafts or financials) */}
+      {/* Case 3: Staff view (operational terms + counter button only — ZERO financials/drafts) */}
       {activeMembership?.outlet && activeMembership.role === "staff" && (
-        <div className="space-y-6">
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 border border-[var(--border)] bg-[var(--surface)]/60 p-5 rounded-sm text-sm">
-            <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Assigned café</dt>
-              <dd className="font-medium text-[var(--ink)] mt-0.5">
-                {activeMembership.outlet.name}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Location</dt>
-              <dd className="font-medium text-[var(--ink)] mt-0.5">
-                {activeMembership.outlet.location}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[var(--ink-muted)]">Quiet period</dt>
-              <dd className="font-medium text-[var(--ink)] mt-0.5">
-                {activeMembership.outlet.quiet_period || "Ask your owner"}
-              </dd>
-            </div>
-          </dl>
+        <div className="max-w-2xl space-y-6">
+          <div className="bg-[var(--surface)] border border-[var(--border)] p-6 rounded-sm space-y-4">
+            <h2 className="font-display text-2xl font-normal text-[var(--ink)]">
+              Ready at the counter
+            </h2>
+            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+              Use the counter desk to issue a pass after payment or scan a returning guest’s
+              pass. Drafts and financial budgets are restricted to the owner.
+            </p>
+            <Link
+              href="/app/counter"
+              className="inline-flex items-center gap-2 min-h-[48px] px-6 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+            >
+              <QrCode className="h-4 w-4" aria-hidden="true" />
+              Open counter desk
+            </Link>
+          </div>
 
           {staffTerms && (
-            <section className="border border-[var(--accent)]/40 bg-[var(--accent-tint)]/45 p-6 rounded-sm space-y-3 text-sm">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                Approved operational terms · v{staffTerms.version_number} ({staffTerms.campaign_status})
+            <section className="border-t border-b border-[var(--border)] py-5 space-y-2 text-sm">
+              <p className="text-xs font-semibold text-[var(--clay)]">
+                Approved offer · v{staffTerms.version_number} ({staffTerms.campaign_status})
               </p>
-              <h2 className="font-display text-2xl font-normal text-[var(--ink)]">
-                {staffTerms.name}
-              </h2>
+              <h3 className="font-display text-xl text-[var(--ink)]">{staffTerms.name}</h3>
               <p>
-                <strong>Qualifying purchase:</strong> {staffTerms.qualifying_purchase}
+                <strong>Qualifying order:</strong> {staffTerms.qualifying_purchase}
               </p>
               <p>
                 <strong>Reward:</strong> {staffTerms.reward_item}
@@ -333,38 +358,8 @@ export default async function AppHomePage() {
                 <strong>Hours:</strong>{" "}
                 {formatWindowRangeIst(staffTerms.start_time_local, staffTerms.end_time_local)}
               </p>
-              <p className="tabular-nums">
-                <strong>Active dates:</strong>{" "}
-                {(staffTerms.active_dates ?? []).join(", ") || "None"}
-              </p>
             </section>
           )}
-
-          <section className="border border-[var(--border)] bg-[var(--surface-raised)] p-6 rounded-sm space-y-4">
-            <h2 className="font-display text-2xl font-normal text-[var(--ink)]">
-              Counter walkthrough
-            </h2>
-            <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-              Staff accounts can view only approved operational terms and this checklist. Drafts,
-              financial budgets, settings, role assignments and pilot enquiries are restricted to
-              owners and HouseHour admin.
-            </p>
-            <ol className="space-y-3 text-sm text-[var(--ink)] list-decimal list-inside">
-              <li>
-                <strong>After a guest pays:</strong> show the café’s return cue card so they can
-                save the pass for the announced Wednesday window. Never promise a free item for
-                watching a Reel alone.
-              </li>
-              <li>
-                <strong>On the return Wednesday:</strong> check that the current time is inside
-                the announced window (start inclusive, end exclusive IST).
-              </li>
-              <li>
-                <strong>Confirm the qualifying purchase:</strong> verify the required drinks are
-                billed before handing over the reward. One pass covers one reward only.
-              </li>
-            </ol>
-          </section>
         </div>
       )}
     </div>

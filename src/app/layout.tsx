@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import { brandConfig } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-dm-sans",
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-newsreader",
+  variable: "--font-fraunces",
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     template: `%s | ${brandConfig.name}`,
   },
   description:
-    "Give guests a reason to come back on Wednesday. HouseHour edits your café’s footage, runs a return offer within an agreed reward budget, and shows how many extra orders cover the cost.",
+    "Give guests a reason to return on Wednesday. HouseHour edits your café’s Reels and runs a return offer for your quiet hours within your reward budget.",
   applicationName: brandConfig.name,
   robots: brandConfig.isPreview
     ? { index: false, follow: false }
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF9F6",
+  themeColor: "#FAF9F3",
   width: "device-width",
   initialScale: 1,
 };
@@ -44,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${newsreader.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
@@ -54,7 +55,7 @@ export default function RootLayout({
             role="note"
             className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-xs font-medium px-4 py-1.5 text-center"
           >
-            Preview environment ({brandConfig.releaseVersion}) — use fictional contact details when testing.
+            Preview environment (v0.3.0) — use isolated fictional data when testing.
           </div>
         )}
         <SiteHeader />

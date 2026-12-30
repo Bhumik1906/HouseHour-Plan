@@ -4,49 +4,52 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { brandConfig } from "@/lib/brand";
 
 const NAV_ITEMS = [
-  { href: "/#example", label: "Example" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#studio", label: "Studio" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "/demo", label: "Wednesday demo" },
-  { href: "/pilot", label: "Request pilot" },
-  { href: "/sign-in", label: "Owner sign-in" },
+  { href: "/sign-in", label: "Sign in" },
 ] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // Hide marketing navigation on focused counter & guest pass screens.
+  if (
+    pathname.startsWith("/app/counter") ||
+    pathname.startsWith("/claim") ||
+    pathname.startsWith("/pass")
+  ) {
+    return null;
+  }
+
   return (
     <header className="w-full border-b border-[var(--border)] bg-[var(--bg)] relative z-40">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-[1180px] px-5 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         <Link
           href="/"
-          className="inline-flex items-baseline gap-2.5 whitespace-nowrap shrink-0 min-h-[44px] py-2"
+          className="inline-flex items-center shrink-0 min-h-[44px]"
           aria-label={`${brandConfig.name} home`}
         >
-          <span className="font-display text-2xl font-medium tracking-tight text-[var(--ink)]">
-            {brandConfig.name}
-          </span>
-          <span className="hidden sm:inline text-xs font-medium text-[var(--ink-muted)] tracking-wide">
-            {brandConfig.city}
-          </span>
+          <BrandLogo className="h-[20px] sm:h-[25px] w-auto" />
         </Link>
 
         {/* Desktop navigation */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive =
-              !item.href.startsWith("/#") &&
-              pathname.startsWith(item.href);
+              !item.href.startsWith("/#") && pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={`text-sm font-medium whitespace-nowrap transition-colors py-2 ${
                   isActive
-                    ? "text-[var(--accent)] underline decoration-1 underline-offset-4"
+                    ? "text-[var(--ink)] underline decoration-1 underline-offset-4"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >
@@ -54,15 +57,21 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          <Link
+            href="/pilot"
+            className="inline-flex items-center justify-center min-h-[42px] px-4 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)] whitespace-nowrap transition-colors"
+          >
+            Request a pilot
+          </Link>
         </nav>
 
-        {/* Mobile menu button */}
+        {/* Mobile controls */}
         <div className="flex items-center gap-2 md:hidden">
           <Link
-            href="/demo"
-            className="inline-flex items-center justify-center min-h-[40px] px-3 text-xs font-semibold rounded-sm bg-[var(--accent)] text-[#FAF9F6] hover:bg-[var(--accent-hover)] whitespace-nowrap"
+            href="/pilot"
+            className="inline-flex items-center justify-center min-h-[40px] px-3 text-xs font-semibold rounded-sm bg-[var(--accent)] text-[var(--bg)] whitespace-nowrap"
           >
-            Demo
+            Request pilot
           </Link>
           <button
             type="button"
@@ -82,7 +91,7 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label="Mobile"
-          className="md:hidden border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3"
+          className="md:hidden border-t border-[var(--border)] bg-[var(--bg)] px-5 py-3"
         >
           <ul className="flex flex-col divide-y divide-[var(--border)]">
             {NAV_ITEMS.map((item) => (
@@ -96,6 +105,15 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/demo"
+                onClick={() => setOpen(false)}
+                className="flex items-center justify-between min-h-[48px] text-base font-semibold text-[var(--accent)]"
+              >
+                Try the Wednesday demo
+              </Link>
+            </li>
           </ul>
         </nav>
       )}

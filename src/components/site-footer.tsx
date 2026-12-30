@@ -1,39 +1,52 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import { brandConfig } from "@/lib/brand";
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (
+    pathname.startsWith("/app/counter") ||
+    pathname.startsWith("/claim") ||
+    pathname.startsWith("/pass")
+  ) {
+    return null;
+  }
+
   return (
-    <footer className="w-full border-t border-[var(--border)] bg-[var(--surface)]/60 mt-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+    <footer className="w-full border-t border-[var(--border)] bg-[var(--surface-soft)] mt-20">
+      <div className="mx-auto max-w-[1180px] px-5 sm:px-6 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
           <div>
-            <p className="font-display text-xl text-[var(--ink)] mb-2">
-              {brandConfig.name}
-            </p>
+            <BrandLogo className="h-[22px] w-auto mb-3" />
             <p className="text-[var(--ink-muted)] leading-relaxed max-w-xs">
-              Built for independent cafés in {brandConfig.city}. Pilot validation release{" "}
-              <span className="tabular-nums font-medium text-[var(--ink)]">
-                {brandConfig.releaseVersion}
-              </span>
-              .
+              Built for independent cafés in {brandConfig.city}. Release{" "}
+              <span className="tabular-nums font-semibold text-[var(--ink)]">v0.3.0</span>.
             </p>
           </div>
 
           <div>
-            <p className="font-semibold text-[var(--ink)] mb-2">Explore</p>
+            <p className="font-semibold text-[var(--ink)] mb-3">Explore</p>
             <ul className="space-y-2 text-[var(--ink-muted)]">
               <li>
-                <Link href="/" className="hover:text-[var(--accent)] underline-offset-4 hover:underline">
-                  Home
+                <Link href="/#how-it-works" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                  How it works
                 </Link>
               </li>
               <li>
-                <Link href="/#pricing" className="hover:text-[var(--accent)] underline-offset-4 hover:underline">
-                  Proposed pricing
+                <Link href="/#studio" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                  Studio storyboard
                 </Link>
               </li>
               <li>
-                <Link href="/demo" className="hover:text-[var(--accent)] underline-offset-4 hover:underline">
+                <Link href="/#pricing" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                  Pricing
+                </Link>
+              </li>
+              <li>
+                <Link href="/demo" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
                   Wednesday demo (simulated)
                 </Link>
               </li>
@@ -41,32 +54,32 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="font-semibold text-[var(--ink)] mb-2">Pilot & access</p>
+            <p className="font-semibold text-[var(--ink)] mb-3">Workspace</p>
             <ul className="space-y-2 text-[var(--ink-muted)]">
               <li>
-                <Link href="/pilot" className="hover:text-[var(--accent)] underline-offset-4 hover:underline">
+                <Link href="/pilot" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
                   Request a pilot
                 </Link>
               </li>
               <li>
-                <Link href="/sign-in" className="hover:text-[var(--accent)] underline-offset-4 hover:underline">
-                  Owner & staff sign-in
+                <Link href="/sign-in" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                  Owner &amp; staff sign-in
                 </Link>
               </li>
               <li>
-                <Link href="/app" className="hover:text-[var(--accent)] underline-offset-4 hover:underline">
-                  Outlet setup workspace
+                <Link href="/app" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                  Outlet overview
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--ink-muted)]">
+        <div className="mt-10 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--ink-muted)]">
           <p>
-            Phase 1 validates the offer and establishes outlet access. The reward pass and reporting screens are labelled simulations.
+            Public demo uses fictional data only. Authenticated accounts never contain simulated metrics.
           </p>
-          <p className="whitespace-nowrap">No live billing · Proposed fees only</p>
+          <p className="whitespace-nowrap">No live billing · Proposed fees per 30 days</p>
         </div>
       </div>
     </footer>

@@ -1,385 +1,235 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { brandConfig } from "@/lib/brand";
 import {
   PLANS,
   PRICING_FAQS,
   formatPaiseToINR,
 } from "@/lib/pricing";
-import { DEMO_CAFES, computeDemoBudget } from "@/lib/demo-fixture";
-import { CounterPhonePassSvg } from "@/components/counter-phone-pass-svg";
+import { StorefrontIllustration } from "@/components/storefront-svg";
 
-const sampleCafe = DEMO_CAFES[0]!;
-const settledBudget = computeDemoBudget(sampleCafe, "redeemed");
-
-const RESPONSIBILITIES = [
+const STUDIO_FRAMES = [
   {
-    role: "Bhumik",
-    scope: "Offer setup & review",
-    detail:
-      "Configures your recurring Wednesday terms, checks every edit against those terms before handoff, and reviews pilot feedback with you.",
+    reel: "Reel 1 · Editor A",
+    title: "Cold coffees",
+    timing: "0–15s · 9:16",
+    note: "Calm afternoon pour introducing the Wednesday plan. Terms match the pass word for word.",
+    caption: "“Buy any coffee today to save a return pass for Wednesday.”",
   },
   {
-    role: "Two editors",
-    scope: "Four short vertical Reels",
-    detail:
-      "Editor A produces Reels 1 and 3 (coffee hook & return reward). Editor B produces Reels 2 and 4 (saving the pass & window reminder).",
+    reel: "Reel 2 · Editor B",
+    title: "Pass saving",
+    timing: "0–18s · 9:16",
+    note: "Shows a paying guest saving the pass after billing — no app, phone number, or account.",
+    caption: "“Ask at the counter right after you pay.”",
   },
   {
-    role: "Café owner",
-    scope: "Footage, approval & posting",
-    detail:
-      "Supplies raw phone clips from normal service, approves the exact offer terms and final edits, and publishes from your own account.",
+    reel: "Reel 3 · Editor A",
+    title: "Mini brownie",
+    timing: "0–15s · 9:16",
+    note: "Mini brownie paired strictly with two cold coffees — never implies a standalone freebie.",
+    caption: "“Buy 2 cold coffees → add 1 mini brownie.”",
   },
   {
-    role: "Counter staff",
-    scope: "Two quick counter steps",
-    detail:
-      "Shows a code after a guest pays, then checks the qualifying purchase on the return Wednesday before handing over the reward.",
-  },
-  {
-    role: "Planned software",
-    scope: "Eligibility, caps & reporting",
-    detail:
-      "Handles pass rules, reward budget reservations, expiry windows and weekly summaries in upcoming releases. Simulated in Phase 1.",
+    reel: "Reel 4 · Editor B",
+    title: "Return reminder",
+    timing: "0–14s · 9:16",
+    note: "Reminds pass holders of the exact approved Wednesday window and 5 pm IST cutoff.",
+    caption: "“Wed 2:00 pm inclusive to 5:00 pm exclusive IST.”",
   },
 ] as const;
 
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6">
-      {/* HERO */}
-      <section className="pt-12 pb-12 sm:pt-20 sm:pb-16 border-b border-[var(--border)]">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)] mb-4">
-            {brandConfig.name} · {brandConfig.city} Pilot Validation
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-[3.5rem] leading-[1.08] tracking-tight text-[var(--ink)] font-normal">
-            Give guests a reason to come back on Wednesday.
-          </h1>
-          <p className="mt-5 text-base sm:text-lg leading-relaxed text-[var(--ink-muted)] max-w-2xl">
-            {brandConfig.name} edits your café’s footage, runs a return offer within an
-            agreed reward budget, and shows how many extra orders would cover the cost.
-          </p>
-
-          <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-3">
-            <Link
-              href="/demo"
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-[var(--accent)] text-[#FAF9F6] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)] transition-colors"
-            >
-              Try the Wednesday demo
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/pilot"
-              className="inline-flex items-center justify-center min-h-[48px] px-6 border border-[var(--ink)] text-[var(--ink)] text-sm font-semibold rounded-sm hover:bg-[var(--surface)] transition-colors"
-            >
-              Request a pilot
-            </Link>
+    <div className="mx-auto max-w-[1180px] px-5 sm:px-6">
+      {/* SPLIT EDITORIAL HERO */}
+      <section className="pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-[var(--border)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <h1 className="font-display text-[2.5rem] sm:text-6xl lg:text-[4.4rem] leading-[1.04] tracking-[-0.02em] text-[var(--ink)] font-normal">
+              Give guests a reason to return{" "}
+              <em className="italic text-[var(--accent)] font-normal">on Wednesday.</em>
+            </h1>
+            <p className="text-[17px] sm:text-lg leading-relaxed text-[var(--ink-muted)] max-w-xl">
+              We edit your café’s Reels and run a return offer for your quiet hours. You set
+              the reward budget.
+            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+              <Link
+                href="/demo"
+                className="inline-flex items-center justify-center gap-2 min-h-[50px] px-7 bg-[var(--accent)] text-[var(--bg)] text-[15px] font-semibold rounded-sm hover:bg-[var(--accent-hover)] transition-colors"
+              >
+                Try the Wednesday demo
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/#pricing"
+                className="inline-flex items-center justify-center min-h-[50px] px-6 border border-[var(--ink)] text-[var(--ink)] text-[15px] font-medium rounded-sm hover:bg-[var(--surface)] transition-colors"
+              >
+                See pricing
+              </Link>
+            </div>
+            <p className="text-sm text-[var(--ink-muted)]">
+              For independent cafés in Vadodara · Reward budget stays strictly capped.
+            </p>
           </div>
 
-          <p className="mt-5 text-xs text-[var(--ink-muted)] leading-relaxed">
-            Available today: pilot enquiries and owner/staff outlet setup.{" "}
-            <span className="font-medium text-[var(--ink)]">
-              The reward pass and reporting screens are labelled simulations.
-            </span>
-          </p>
-        </div>
-
-        <div className="mt-12 pt-8 border-t border-[var(--border)]">
-          <CounterPhonePassSvg />
+          <div className="lg:col-span-5">
+            <StorefrontIllustration />
+          </div>
         </div>
       </section>
 
-      {/* ONE MEMORABLE WEDNESDAY EXAMPLE */}
-      <section id="example" className="py-14 sm:py-16 border-b border-[var(--border)]">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
-              One example · Same terms throughout
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink)]">
-              How one Wednesday offer holds together
-            </h2>
-          </div>
-          <span className="inline-flex items-center self-start sm:self-auto px-2.5 py-1 text-xs font-medium bg-[var(--warn-bg)] border border-[var(--warn-border)] text-[var(--warn-ink)] rounded-sm">
-            Fictional sample · simulated dates
-          </span>
+      {/* THREE CONNECTED STEPS */}
+      <section id="how-it-works" className="py-16 sm:py-20 border-b border-[var(--border)] scroll-mt-10">
+        <div className="max-w-2xl mb-12">
+          <p className="text-sm font-medium text-[var(--clay)] mb-2">How it works</p>
+          <h2 className="font-display text-3xl sm:text-5xl font-normal tracking-[-0.015em] text-[var(--ink)] leading-[1.1]">
+            Three quiet steps from Reel to return visit
+          </h2>
         </div>
 
-        <div className="border-t border-b border-[var(--border)] divide-y md:divide-y-0 md:divide-x divide-[var(--border)] grid grid-cols-1 md:grid-cols-3 bg-[var(--surface-raised)]">
-          {/* Column 1: Reel Storyboard */}
-          <div className="p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-3">
-                1 · Reel storyboard
-              </p>
-              <p className="font-display text-xl text-[var(--ink)] mb-2">
-                {sampleCafe.name}
-              </p>
-              <p className="text-sm text-[var(--ink-muted)] leading-relaxed mb-4">
-                Raw café clips edited into a 15-second vertical Reel that explains the exact
-                return window — never promising a free item just for watching.
-              </p>
-              <ol className="space-y-2 text-xs text-[var(--ink)] border-t border-[var(--border)] pt-3">
-                {sampleCafe.storyboard.slice(0, 3).map((frame) => (
-                  <li key={frame.number} className="flex gap-2">
-                    <span className="tabular-nums font-semibold text-[var(--accent)] shrink-0">
-                      0{frame.number}
-                    </span>
-                    <span className="text-[var(--ink-muted)]">
-                      <span className="font-medium text-[var(--ink)]">{frame.label}:</span>{" "}
-                      {frame.visual}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <p className="mt-4 pt-3 border-t border-[var(--border)] text-xs text-[var(--ink-muted)]">
-              On-screen terms match the pass word for word.
+        <ol className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border)] border-t border-b border-[var(--border)]">
+          <li className="py-8 md:py-9 md:pr-8 space-y-3">
+            <span className="font-display text-3xl text-[var(--clay)] tabular-nums">01</span>
+            <h3 className="font-display text-2xl font-normal text-[var(--ink)]">
+              Show the offer in a Reel
+            </h3>
+            <p className="text-[16px] text-[var(--ink-muted)] leading-relaxed">
+              Your café sends raw phone clips. Our two editors turn them into four vertical
+              Reels with the exact approved return date and terms.
             </p>
-          </div>
+          </li>
 
-          {/* Column 2: Saved Return Pass */}
-          <div className="p-6 flex flex-col justify-between bg-[var(--accent-tint)]/55">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)] mb-3">
-                2 · Saved return pass
-              </p>
-              <div className="border border-[var(--accent)]/40 bg-[var(--bg)] p-4 rounded-sm">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--warn-ink)] mb-1">
-                  Sample pass · not redeemable
-                </p>
-                <p className="font-display text-lg text-[var(--ink)]">
-                  {sampleCafe.rewardItem}
-                </p>
-                <p className="text-xs text-[var(--ink-muted)] mt-1">
-                  Condition:{" "}
-                  <span className="font-medium text-[var(--ink)]">
-                    {sampleCafe.qualifyingPurchase}
-                  </span>
-                </p>
-                <dl className="mt-3 pt-3 border-t border-[var(--border)] space-y-1.5 text-xs">
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">Issued after</dt>
-                    <dd className="tabular-nums font-medium text-[var(--ink)]">
-                      Mon 4 Jan 2027
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">Valid window</dt>
-                    <dd className="tabular-nums font-medium text-[var(--ink)]">
-                      Wed 6 Jan · 2–5 pm IST
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--ink-muted)]">Guest account</dt>
-                    <dd className="font-medium text-[var(--ink)]">None required</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-            <p className="mt-4 pt-3 border-t border-[var(--border)] text-xs text-[var(--ink-muted)]">
-              Saved only after a paid visit. Free for guests.
+          <li className="py-8 md:py-9 md:px-8 space-y-3">
+            <span className="font-display text-3xl text-[var(--clay)] tabular-nums">02</span>
+            <h3 className="font-display text-2xl font-normal text-[var(--ink)]">
+              Save a pass after payment
+            </h3>
+            <p className="text-[16px] text-[var(--ink-muted)] leading-relaxed">
+              After a guest pays, staff show a short-lived code. Guests save the pass in their
+              browser — no app, account, or phone number required.
             </p>
-          </div>
+          </li>
 
-          {/* Column 3: Owner Summary */}
-          <div className="p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-3">
-                3 · Owner summary
-              </p>
-              <p className="font-display text-xl text-[var(--ink)] mb-2">
-                Budget stays capped
-              </p>
-              <p className="text-sm text-[var(--ink-muted)] leading-relaxed mb-4">
-                After one simulated claim and redemption, the same{" "}
-                <span className="tabular-nums font-medium text-[var(--ink)]">
-                  {formatPaiseToINR(sampleCafe.rewardUnitPaise)}
-                </span>{" "}
-                reward moves from reserved to spent — never deducted twice.
-              </p>
-              <dl className="border-t border-[var(--border)] pt-3 space-y-2 text-sm tabular-nums">
-                <div className="flex justify-between">
-                  <dt className="text-[var(--ink-muted)]">Agreed cap</dt>
-                  <dd className="font-semibold text-[var(--ink)]">
-                    {formatPaiseToINR(settledBudget.capPaise)}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-[var(--ink-muted)]">Reserved</dt>
-                  <dd className="font-medium text-[var(--ink)]">
-                    {formatPaiseToINR(settledBudget.reservedPaise)}
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-[var(--ink-muted)]">Spent</dt>
-                  <dd className="font-medium text-[var(--ink)]">
-                    {formatPaiseToINR(settledBudget.spentPaise)}
-                  </dd>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-[var(--border)]">
-                  <dt className="font-medium text-[var(--ink)]">Available</dt>
-                  <dd className="font-semibold text-[var(--accent)]">
-                    {formatPaiseToINR(settledBudget.availablePaise)}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-            <p className="mt-4 pt-3 border-t border-[var(--border)] text-xs text-[var(--ink-muted)]">
-              One redemption does not prove an extra sale or unique customer.
+          <li className="py-8 md:py-9 md:pl-8 space-y-3">
+            <span className="font-display text-3xl text-[var(--clay)] tabular-nums">03</span>
+            <h3 className="font-display text-2xl font-normal text-[var(--ink)]">
+              Welcome the guest back
+            </h3>
+            <p className="text-[16px] text-[var(--ink-muted)] leading-relaxed">
+              On the approved Wednesday window, staff scan the pass, confirm the qualifying
+              purchase and serve the reward. The cap never overspends.
             </p>
-          </div>
-        </div>
+          </li>
+        </ol>
 
-        <div className="mt-6 flex items-center justify-between flex-wrap gap-4">
-          <p className="text-sm text-[var(--ink-muted)]">
-            Illustrative break-even: at{" "}
-            <span className="tabular-nums font-medium text-[var(--ink)]">
-              {formatPaiseToINR(sampleCafe.avgOrderContributionPaise)}
-            </span>{" "}
-            contribution per extra order, about{" "}
-            <span className="tabular-nums font-semibold text-[var(--ink)]">
-              {sampleCafe.breakEvenExampleOrders} extra orders
-            </span>{" "}
-            would cover a{" "}
-            <span className="tabular-nums font-medium text-[var(--ink)]">
-              {formatPaiseToINR(sampleCafe.capPaise)}
-            </span>{" "}
-            reward cap.
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-[15px]">
+          <p className="text-[var(--ink-muted)]">
+            Watching a Reel never earns a free item — return passes start from a paid counter visit.
           </p>
           <Link
             href="/demo"
-            className="text-sm font-semibold text-[var(--accent)] hover:underline underline-offset-4 inline-flex items-center gap-1.5 min-h-[44px]"
+            className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)] hover:underline underline-offset-4 min-h-[44px]"
           >
-            Walk through all 5 steps
+            Walk through the fictional Wednesday demo
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
-      {/* WHO DOES THE WORK */}
-      <section className="py-14 sm:py-16 border-b border-[var(--border)]">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          <div className="md:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
-              Clear roles
-            </p>
-            <h2 className="font-display text-3xl font-normal tracking-tight text-[var(--ink)]">
-              Who does the work
+      {/* EDITORIAL STUDIO STORYBOARD SECTION */}
+      <section id="studio" className="py-16 sm:py-20 border-b border-[var(--border)] scroll-mt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
+          <div className="lg:col-span-7">
+            <p className="text-sm font-medium text-[var(--clay)] mb-2">Studio · 4 vertical Reels</p>
+            <h2 className="font-display text-3xl sm:text-5xl font-normal tracking-[-0.015em] text-[var(--ink)] leading-[1.1]">
+              One approved brief, four edited storyboards
             </h2>
-            <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
-              No agency retainer, no camera crew at your tables, and no password handovers.
-              Every step has one clear owner.
-            </p>
           </div>
-          <div className="md:col-span-8">
-            <dl className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
-              {RESPONSIBILITIES.map((item) => (
-                <div
-                  key={item.role}
-                  className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4"
-                >
-                  <dt className="sm:col-span-4">
-                    <span className="font-semibold text-sm text-[var(--ink)] block">
-                      {item.role}
-                    </span>
-                    <span className="text-xs text-[var(--accent)] font-medium">
-                      {item.scope}
-                    </span>
-                  </dt>
-                  <dd className="sm:col-span-8 text-sm text-[var(--ink-muted)] leading-relaxed">
-                    {item.detail}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      {/* CURRENT AVAILABILITY */}
-      <section className="py-12 border-b border-[var(--border)]">
-        <div className="bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8 rounded-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-2">
-            Current availability · Release {brandConfig.releaseVersion}
+          <p className="lg:col-span-5 text-[16px] text-[var(--ink-muted)] leading-relaxed">
+            Bhumik reviews every cut before handoff. Editor A handles Reels 1 and 3; Editor B
+            handles Reels 2 and 4. Your café supplies footage, approves terms and posts from
+            your own account — up to two consolidated revision rounds per Reel.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--accent)] mb-2">
-                Working now (Phase 1)
-              </h3>
-              <ul className="space-y-1.5 text-sm text-[var(--ink)]">
-                <li>• Offer overview, proposed pricing and FAQs</li>
-                <li>• Private pilot enquiry submission</li>
-                <li>• Authenticated owner outlet setup and settings</li>
-                <li>• Read-only staff café view and counter walkthrough</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-[var(--warn-ink)] mb-2">
-                Simulated or planned (not live)
-              </h3>
-              <ul className="space-y-1.5 text-sm text-[var(--ink-muted)]">
-                <li>• Five-step Wednesday demo (fictional fixture only)</li>
-                <li>• Live campaign editor and pass issuance</li>
-                <li>• Real QR scanning, reward ledger and reservations</li>
-                <li>• Automated weekly reports and guest messaging</li>
-              </ul>
-            </div>
-          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {STUDIO_FRAMES.map((frame, idx) => (
+            <article key={frame.title} className="flex flex-col">
+              {/* Clean 9:16 editorial storyboard card — NO fake play buttons */}
+              <div className="aspect-[9/14] bg-[var(--surface)] border border-[var(--border)] rounded-sm p-5 flex flex-col justify-between">
+                <div className="flex items-center justify-between text-xs text-[var(--ink-muted)] tabular-nums">
+                  <span className="font-semibold text-[var(--ink)]">0{idx + 1}</span>
+                  <span>{frame.timing}</span>
+                </div>
+
+                <div className="space-y-3 my-auto py-4">
+                  <p className="text-xs font-semibold text-[var(--clay)]">{frame.reel}</p>
+                  <h3 className="font-display text-3xl font-normal text-[var(--ink)] leading-tight">
+                    {frame.title}
+                  </h3>
+                  <p className="text-sm italic text-[var(--ink-muted)] leading-relaxed border-l-2 border-[var(--accent)] pl-3">
+                    {frame.caption}
+                  </p>
+                </div>
+
+                <p className="text-xs text-[var(--ink-muted)] pt-3 border-t border-[var(--border)]">
+                  Storyboard layout · owner approves final cut
+                </p>
+              </div>
+              <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
+                {frame.note}
+              </p>
+            </article>
+          ))}
         </div>
       </section>
 
       {/* PRICING */}
-      <section id="pricing" className="py-14 sm:py-16 border-b border-[var(--border)] scroll-mt-20">
-        <div className="max-w-2xl mb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
-            Proposed pilot pricing
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink)]">
-            Simple fees per outlet, per 30 days
+      <section id="pricing" className="py-16 sm:py-20 border-b border-[var(--border)] scroll-mt-10">
+        <div className="max-w-2xl mb-12">
+          <p className="text-sm font-medium text-[var(--clay)] mb-2">Proposed pricing</p>
+          <h2 className="font-display text-3xl sm:text-5xl font-normal tracking-[-0.015em] text-[var(--ink)] leading-[1.1]">
+            Plain fees per outlet, per 30 days
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-            No live billing is enabled in Phase 1. Choose the option that fits how you want to
-            test a quiet afternoon — or pick “Help me choose” on the enquiry form.
+          <p className="mt-3 text-[16px] text-[var(--ink-muted)] leading-relaxed">
+            No live billing yet. The café funds rewards separately within the budget cap you set.
+            Submitting an enquiry never enrols you automatically.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 border-t border-b border-[var(--border)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border)] bg-[var(--surface-raised)]">
+        <div className="grid grid-cols-1 lg:grid-cols-3 border-t border-b border-[var(--border)] divide-y lg:divide-y-0 lg:divide-x divide-[var(--border)]">
           {PLANS.map((plan) => {
             const isFlagship = plan.slug === "campaign_partner";
             return (
               <div
                 key={plan.slug}
-                className={`p-6 sm:p-7 flex flex-col justify-between ${
-                  isFlagship ? "bg-[var(--accent-tint)]/60" : ""
+                className={`py-8 lg:px-7 first:lg:pl-0 last:lg:pr-0 flex flex-col justify-between ${
+                  isFlagship ? "bg-[var(--surface)]/55 px-5 lg:px-7" : ""
                 }`}
               >
                 <div>
-                  <div className="min-h-[22px] mb-2">
+                  <div className="min-h-[24px] mb-2">
                     {plan.badge && (
-                      <span className="inline-flex px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-[var(--accent)] text-[#FAF9F6] rounded-sm whitespace-nowrap">
-                        {plan.badge}
+                      <span className="inline-block text-xs font-semibold text-[var(--clay)]">
+                        Recommended for first pilot
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display text-2xl font-medium text-[var(--ink)] mb-3">
+                  <h3 className="font-display text-3xl font-normal text-[var(--ink)]">
                     {plan.name}
                   </h3>
-
-                  <div className="flex items-baseline gap-2 mb-1">
-                    <span className="font-display text-4xl font-normal tabular-nums text-[var(--ink)]">
+                  <div className="flex items-baseline gap-2 mt-2">
+                    <span className="font-display text-4xl sm:text-[2.75rem] tabular-nums text-[var(--ink)] font-normal">
                       {formatPaiseToINR(plan.pricePaise)}
                     </span>
-                    <span className="text-xs text-[var(--ink-muted)]">
-                      {plan.billingCycle}
+                    <span className="text-sm text-[var(--ink-muted)]">
+                      / 30 days
                     </span>
                   </div>
 
                   {plan.breakdown && (
-                    <dl className="mt-3 mb-4 py-2.5 border-t border-b border-[var(--accent)]/25 space-y-1 text-xs tabular-nums">
+                    <dl className="mt-4 py-3 border-t border-b border-[var(--border)] space-y-1.5 text-sm tabular-nums">
                       {plan.breakdown.map((line) => (
                         <div key={line.label} className="flex justify-between gap-2">
                           <dt className="text-[var(--ink-muted)]">{line.label}</dt>
@@ -391,17 +241,14 @@ export default function HomePage() {
                     </dl>
                   )}
 
-                  <p className="mt-3 text-sm text-[var(--ink-muted)] leading-relaxed">
+                  <p className="mt-4 text-[15px] text-[var(--ink-muted)] leading-relaxed">
                     {plan.summary}
                   </p>
 
-                  <ul className="mt-5 space-y-2.5 text-sm text-[var(--ink)] border-t border-[var(--border)] pt-5">
+                  <ul className="mt-5 space-y-2.5 text-[15px] text-[var(--ink)] border-t border-[var(--border)] pt-5">
                     {plan.includes.map((line) => (
-                      <li key={line} className="flex items-start gap-2 leading-snug">
-                        <span
-                          aria-hidden="true"
-                          className="text-[var(--accent)] font-bold shrink-0"
-                        >
+                      <li key={line} className="flex items-start gap-2.5 leading-snug">
+                        <span aria-hidden="true" className="text-[var(--clay)] font-bold shrink-0">
                           —
                         </span>
                         <span>{line}</span>
@@ -410,15 +257,15 @@ export default function HomePage() {
                   </ul>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-[var(--border)]">
+                <div className="mt-8 pt-5 border-t border-[var(--border)]">
                   <p className="text-xs text-[var(--ink-muted)] mb-4 min-h-[2rem]">
                     {plan.note}
                   </p>
                   <Link
                     href={`/pilot?plan=${plan.slug}`}
-                    className={`inline-flex w-full items-center justify-center min-h-[46px] px-4 text-sm font-semibold rounded-sm transition-colors ${
+                    className={`inline-flex w-full items-center justify-center min-h-[48px] px-5 text-sm font-semibold rounded-sm transition-colors ${
                       isFlagship
-                        ? "bg-[var(--accent)] text-[#FAF9F6] hover:bg-[var(--accent-hover)]"
+                        ? "bg-[var(--accent)] text-[var(--bg)] hover:bg-[var(--accent-hover)]"
                         : "border border-[var(--ink)] text-[var(--ink)] hover:bg-[var(--surface)]"
                     }`}
                   >
@@ -430,36 +277,29 @@ export default function HomePage() {
           })}
         </div>
 
-        <p className="mt-5 text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed max-w-3xl">
-          Pass use is free for guests. The café funds rewards separately within the budget cap
-          you agree to before launch. Any future messaging expense must be disclosed before
-          activation. Proposed fees do not guarantee revenue or repeat visits, and submitting an
-          enquiry never enrols you automatically.
-        </p>
-
         {/* Practical FAQs */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div className="mt-16 grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-4">
-            <h3 className="font-display text-2xl sm:text-3xl font-normal text-[var(--ink)]">
+            <h3 className="font-display text-3xl font-normal text-[var(--ink)]">
               Practical questions
             </h3>
-            <p className="mt-2 text-sm text-[var(--ink-muted)]">
-              Straight answers on filming, staff time, rewards and what this release measures.
+            <p className="mt-2 text-[15px] text-[var(--ink-muted)] leading-relaxed">
+              Clear answers on filming, posting, counter effort and rewards.
             </p>
           </div>
           <div className="md:col-span-8 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
             {PRICING_FAQS.map((item) => (
               <details key={item.q} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm sm:text-base font-medium text-[var(--ink)] min-h-[36px]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-[var(--ink)] min-h-[40px]">
                   <span>{item.q}</span>
                   <span
                     aria-hidden="true"
-                    className="text-[var(--accent)] font-normal text-xl leading-none shrink-0 group-open:rotate-45 transition-transform"
+                    className="text-[var(--clay)] text-xl leading-none shrink-0 group-open:rotate-45 transition-transform"
                   >
                     +
                   </span>
                 </summary>
-                <p className="mt-2.5 text-sm text-[var(--ink-muted)] leading-relaxed pr-6">
+                <p className="mt-2.5 text-[15px] text-[var(--ink-muted)] leading-relaxed pr-6">
                   {item.a}
                 </p>
               </details>
@@ -468,21 +308,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* BOTTOM CTA */}
-      <section className="py-14 sm:py-16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      {/* CLOSING CTA */}
+      <section className="py-16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
         <div className="max-w-xl">
-          <h2 className="font-display text-3xl font-normal text-[var(--ink)]">
-            Walk through the demo before deciding.
+          <h2 className="font-display text-3xl sm:text-4xl font-normal text-[var(--ink)] leading-tight">
+            Walk through one fictional Wednesday first.
           </h2>
-          <p className="mt-2 text-sm text-[var(--ink-muted)]">
-            Takes about a minute on your phone. No sign-in, no live data, no sales call
-            triggered.
+          <p className="mt-2 text-[16px] text-[var(--ink-muted)]">
+            No sign-in required. See how the budget cap protects your café before deciding.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 shrink-0">
           <Link
             href="/demo"
-            className="inline-flex items-center justify-center min-h-[48px] px-6 bg-[var(--accent)] text-[#FAF9F6] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+            className="inline-flex items-center justify-center min-h-[48px] px-6 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
           >
             Try the Wednesday demo
           </Link>

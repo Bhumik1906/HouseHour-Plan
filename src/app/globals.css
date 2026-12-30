@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #faf9f6;
-  --surface: #f3f1ec;
+  /* Phase 3 visual language: warm paper, printed menu serif, crisp till green */
+  --bg: #faf9f3;
+  --surface: #e5ecdd;
+  --surface-soft: #f2f3ea;
   --surface-raised: #ffffff;
-  --border: #ddd8ce;
-  --border-strong: #c4bdb0;
-  --ink: #181a18;
-  --ink-muted: #4f544e;
-  --accent: #204c3b;
-  --accent-hover: #16372a;
-  --accent-tint: #ebf1ed;
-  --warn-bg: #f9f1df;
-  --warn-border: #d9bf82;
-  --warn-ink: #5c3c08;
-  --danger-bg: #fbeceb;
-  --danger-border: #dfaaa4;
-  --danger-ink: #721c15;
+  --border: #c6d0c6;
+  --border-strong: #8ea092;
+  --ink: #16372b;
+  --ink-muted: #4b6158;
+  --accent: #184937;
+  --accent-hover: #103527;
+  --accent-tint: #e5ecdd;
+  --clay: #a24e29;
+  --warn-bg: #f6ebe3;
+  --warn-border: #d7a68f;
+  --warn-ink: #7d3618;
+  --danger-bg: #f7e9e6;
+  --danger-border: #d1968b;
+  --danger-ink: #7a261a;
 }
 
 @theme inline {
@@ -28,8 +31,9 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-tint: var(--accent-tint);
   --color-border: var(--border);
-  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-clay: var(--clay);
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html {
@@ -41,27 +45,27 @@ html {
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
 .font-display {
-  font-family: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  font-variation-settings: "opsz" 72, "SOFT" 50;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Visible accessible focus rings everywhere */
+/* Consistent accessible focus ring across all controls */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Respect reduced-motion preference globally */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -81,7 +85,7 @@ body {
   top: 0;
   z-index: 100;
   background: var(--accent);
-  color: #faf9f6;
+  color: var(--bg);
   padding: 0.75rem 1.25rem;
   font-weight: 600;
   text-decoration: none;
@@ -90,4 +94,27 @@ body {
 .skip-link:focus {
   left: 0.75rem;
   top: 0.75rem;
+}
+
+/* Perforation cutout notches for the deep-green guest ticket */
+.ticket-notch-left,
+.ticket-notch-right {
+  position: relative;
+}
+.ticket-notch-left::before,
+.ticket-notch-right::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--bg);
+  transform: translateY(-50%);
+}
+.ticket-notch-left::before {
+  left: -10px;
+}
+.ticket-notch-right::after {
+  right: -10px;
 }

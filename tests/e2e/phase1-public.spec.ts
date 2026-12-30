@@ -16,7 +16,7 @@ test("Public home, pricing preselection, demo walkthrough, and unauthenticated g
   // Home
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Give guests a reason to come back on Wednesday." })
+    page.getByRole("heading", { name: /Give guests a reason to return on Wednesday/i })
   ).toBeVisible();
   await expect(page.getByText("Automate").first()).toBeVisible();
   await expect(page.getByText("₹1,499").first()).toBeVisible();
@@ -27,6 +27,13 @@ test("Public home, pricing preselection, demo walkthrough, and unauthenticated g
     path: path.join(evidenceDir, "home-desktop-1440.png"),
     fullPage: true,
   });
+
+  // Verify HouseHour uploaded logo actually loaded (naturalWidth > 0)
+  const logoLoaded = await page
+    .locator('img[alt="HouseHour"]')
+    .first()
+    .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+  expect(logoLoaded, "HouseHour logo failed to load").toBe(true);
 
   // Pricing preselection → /pilot
   await page.getByRole("link", { name: "Enquire about Campaign Partner" }).click();
