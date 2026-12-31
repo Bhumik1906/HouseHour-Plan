@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, FileText, LogOut, QrCode } from "lucide-react";
+import { ArrowRight, BarChart3, FileText, LogOut, QrCode } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { OutletSettingsForm, OutletSetupForm } from "@/components/outlet-forms";
 import { BudgetBar } from "@/components/budget-bar";
 import type { OutletRecord, OutletRole } from "@/lib/outlet-validation";
+import { formatWeekRangeLabel } from "@/lib/reports";
 import {
   formatIstDate,
   formatWindowRangeIst,
@@ -80,11 +81,12 @@ export default async function AppHomePage() {
     comparison_dates: string[];
   } | null = null;
   let fundingPeriod: { budget_cap_paise: number; spent_paise: number; reserved_paise: number } | null = null;
+  let latestReport: { week_start_date: string; week_end_date: string; takeaway_text: string; status: string } | null = null;
   let staffTerms: StaffApprovedTerms | null = null;
 
   if (activeMembership?.outlet) {
     if (activeMembership.role === "owner") {
-      const [{ data: c }, { data: p }] = await Promise.all([
+      const [{ data: c }, { data: p }, { data: rep }] = await Promise.all([
         supabase
           .from("campaigns")
           .select("status, active_version_id, draft_version_id")
@@ -97,9 +99,17 @@ export default async function AppHomePage() {
           .order("start_date", { ascending: false })
           .limit(1)
           .maybeSingle(),
+        supabase
+          .from("weekly_reports")
+          .select("week_start_date, week_end_date, takeaway_text, status")
+          .eq("outlet_id", activeMembership.outlet.id)
+          .order("week_start_date", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
       ownerCampaign = c ?? null;
       fundingPeriod = p ?? null;
+      latestReport = rep ?? null;
       const targetVersionId = ownerCampaign?.active_version_id ?? ownerCampaign?.draft_version_id;
       if (targetVersionId) {
         const { data: v } = await supabase
@@ -165,6 +175,15 @@ export default async function AppHomePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {activeMembership?.outlet && activeMembership.role === "owner" && (
+            <Link
+              href="/app/reports"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+            >
+              <BarChart3 className="h-4 w-4" aria-hidden="true" />
+              Reports
+            </Link>
+          )}
           {activeMembership?.outlet && (
             <Link
               href="/app/counter"
@@ -307,6 +326,29 @@ export default async function AppHomePage() {
               </div>
             </div>
           )}
+
+          {/* Compact latest-week report summary (owner-only) */}
+          <div className="bg-[var(--surface-soft)] border border-[var(--border)] p-5 rounded-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-[var(--clay)]">
+                {latestReport
+                  ? `Latest report · ${formatWeekRangeLabel(latestReport.week_start_date, latestReport.week_end_date)}`
+                  : "Weekly reports"}
+              </p>
+              <p className="text-sm text-[var(--ink)]">
+                {latestReport
+                  ? latestReport.takeaway_text
+                  : "No completed weekly report yet. Reports generate for completed Monday–Sunday IST weeks."}
+              </p>
+            </div>
+            <Link
+              href="/app/reports"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline underline-offset-4 shrink-0 min-h-[42px]"
+            >
+              Open reports
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
           {/* Outlet settings */}
           <div className="max-w-3xl space-y-4">
