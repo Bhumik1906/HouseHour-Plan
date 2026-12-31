@@ -90,7 +90,7 @@ export function SiteHeader() {
                 : "border-[var(--ink)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--bg)]"
             }`}
           >
-            Try HouseHour
+            Try a Wednesday
           </Link>
         </div>
 

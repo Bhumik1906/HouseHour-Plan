@@ -91,11 +91,6 @@ export const PILOT_PLAN_OPTIONS: readonly {
   pricePaise: number | null;
 }[] = [
   {
-    value: "campaign_partner",
-    label: "Campaign Partner — ₹3,999 (₹1,499 Automate + ₹2,500 Studio)",
-    pricePaise: CAMPAIGN_PARTNER_PRICE_PAISE,
-  },
-  {
     value: "automate",
     label: "Automate — ₹1,499",
     pricePaise: AUTOMATE_PRICE_PAISE,
@@ -104,6 +99,11 @@ export const PILOT_PLAN_OPTIONS: readonly {
     value: "studio",
     label: "Studio — ₹2,500",
     pricePaise: STUDIO_PRICE_PAISE,
+  },
+  {
+    value: "campaign_partner",
+    label: "Campaign Partner — ₹3,999 (₹1,499 Automate + ₹2,500 Studio)",
+    pricePaise: CAMPAIGN_PARTNER_PRICE_PAISE,
   },
   {
     value: "help_me_choose",

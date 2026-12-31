@@ -76,12 +76,8 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-[48px] pt-[24px] border-t border-[var(--hero-rule)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px] text-[13px] text-[var(--hero-muted)]">
-          <p>
-            Public demo uses fictional data only. Signed-in accounts never display simulated figures.
-          </p>
-          <p className="whitespace-nowrap">
-            © {brandConfig.name} · Rewards funded separately
-          </p>
+          <p>Return passes for independent cafés in {brandConfig.city}.</p>
+          <p className="whitespace-nowrap">© {brandConfig.name}</p>
         </div>
       </div>
     </footer>

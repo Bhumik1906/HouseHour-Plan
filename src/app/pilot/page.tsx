@@ -24,8 +24,7 @@ export default async function PilotPage({
           Request a pilot
         </h1>
         <p className="mt-2.5 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-          Share your café name and how to reach you. Enquiries are stored privately and never
-          shown publicly or to other café owners or staff.
+          Share your café name and how to reach you. Your request stays private.
         </p>
       </div>
 

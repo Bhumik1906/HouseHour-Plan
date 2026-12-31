@@ -262,7 +262,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
           className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-sm focus:border-[var(--accent)]"
         />
         <p id="hint-contact" className="mt-1 text-xs text-[var(--ink-muted)]">
-          Used only so Bhumik can respond to your pilot request.
+          Email or WhatsApp number.
         </p>
         {fieldErrors.contactMethod && (
           <p id="err-contact" className="mt-1.5 text-xs font-medium text-[var(--danger-ink)]">
@@ -309,7 +309,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
           htmlFor="pilot-quiet"
           className="block text-sm font-semibold text-[var(--ink)] mb-1.5"
         >
-          Quietest weekday window <span className="text-xs font-normal text-[var(--ink-muted)]">(optional)</span>
+          Which afternoon is usually quiet? <span className="text-xs font-normal text-[var(--ink-muted)]">(optional)</span>
         </label>
         <input
           id="pilot-quiet"
@@ -331,9 +331,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
       </div>
 
       <p className="text-xs text-[var(--ink-muted)] leading-relaxed border-t border-[var(--border)] pt-4">
-        <strong className="text-[var(--ink)]">Purpose notice:</strong> HouseHour stores your
-        request privately so Bhumik can discuss a pilot with you. Submitting this form does not
-        enrol you, charge a fee or send automated promotional messages.
+        Bhumik will use these details to discuss your café’s pilot. No payment is taken and you are never enrolled automatically.
       </p>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">

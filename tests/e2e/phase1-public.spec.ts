@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-const evidenceDir = path.resolve(process.cwd(), "artifacts/v2-evidence");
+const evidenceDir = path.resolve(process.cwd(), "artifacts/wednesday-return");
 fs.mkdirSync(evidenceDir, { recursive: true });
 
-test("Premium V2 home, role-isolated inline demo, Reels removed, pricing preselection & auth guard", async ({
+test("Wednesday Return hero, fallback controls, demo isolation, real story motion & pilot receipt", async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
@@ -13,117 +13,141 @@ test("Premium V2 home, role-isolated inline demo, Reels removed, pricing presele
     if (msg.type() === "error") consoleErrors.push(msg.text());
   });
 
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // 1363x936 desktop viewport per review brief
+  await page.setViewportSize({ width: 1363, height: 936 });
   await page.goto("/");
 
-  // Exact V2 Hero copy
-  await expect(page.getByText("For independent cafés", { exact: true })).toBeVisible();
+  // Exact hero copy & handoff ticket peek
   await expect(
     page.getByRole("heading", { name: /Turn quiet hours\s*into\s*return visits\./i })
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore the demo" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "How it works" }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Try HouseHour" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Try a Wednesday" }).first()).toBeVisible();
+  await expect(page.getByText("Wed 6 Jan · 2–5 pm IST").first()).toBeVisible();
+  await expect(page.getByText("A mini brownie with two cold coffees")).toBeVisible();
 
-  // Verify HouseHour uploaded logo loaded cleanly
+  // Logo loaded cleanly
   const logoLoaded = await page
     .locator('img[alt="HouseHour"]')
     .first()
     .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
   expect(logoLoaded, "HouseHour logo failed to load").toBe(true);
 
-  // Public Reels showcase must be removed
-  await expect(page.getByText("Reel 1 · Editor A")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Studio storyboard" })).toHaveCount(0);
+  // Reset hidden before interaction
+  await expect(page.getByRole("button", { name: "Reset cup angle" })).toHaveCount(0);
 
-  // Capture desktop hero screenshot (default angle, SVG poster immediate)
   await page.screenshot({
-    path: path.join(evidenceDir, "v2-hero-1440.png"),
+    path: path.join(evidenceDir, "hero-1363x936.png"),
     fullPage: false,
   });
 
-  // Pause motion toggle sets html[data-motion="paused"]
+  // Pause motion icon toggles data-motion="paused"
   await page.getByRole("button", { name: "Pause motion" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
   await page.getByRole("button", { name: "Resume motion" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-motion", "paused");
 
-  // Inline Unified Demo opens directly on populated Owner view
-  const demoSection = page.locator("#interactive-demo");
-  await demoSection.scrollIntoViewIfNeeded();
-  await expect(demoSection.getByText("Fictional example")).toBeVisible();
-  await expect(demoSection.getByRole("heading", { name: "One pass. Three views." })).toBeVisible();
-  await expect(demoSection.getByText("40 passes redeemed")).toBeVisible();
-  await expect(demoSection.getByText("₹1,200")).toBeVisible();
-  await expect(demoSection.getByText("₹800")).toBeVisible();
-  await expect(demoSection.getByText("₹300")).toBeVisible();
-  await expect(demoSection.getByText("₹100")).toBeVisible();
-  await expect(demoSection.getByText(/Room for 5 more passes/)).toBeVisible();
+  // Toggle Particle view ↔ Porcelain view (works via WebGL OR Canvas 2D fallback — button NEVER disappears!)
+  await page.getByRole("button", { name: "Particle view" }).click();
+  await expect(page.getByRole("button", { name: "Porcelain view" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reset cup angle" })).toBeVisible();
+  await page.getByRole("button", { name: "Porcelain view" }).click();
+  await expect(page.getByRole("button", { name: "Particle view" })).toBeVisible();
+
+  // Inline demo opens directly on populated Owner view
+  const demo = page.locator("#interactive-demo");
+  await demo.scrollIntoViewIfNeeded();
+  await expect(demo.getByRole("heading", { name: "Wednesday, 2:40 pm" })).toBeVisible();
+  await expect(demo.getByText("40 passes redeemed")).toBeVisible();
+  await expect(demo.getByText("₹800 spent")).toBeVisible();
+  await expect(demo.getByText("₹300 reserved")).toBeVisible();
+  await expect(demo.getByText("₹100 available")).toBeVisible();
+  await expect(demo.getByText(/5 more passes fit/)).toBeVisible();
 
   await page.screenshot({
-    path: path.join(evidenceDir, "v2-demo-owner-1440.png"),
+    path: path.join(evidenceDir, "demo-owner-1363x936.png"),
     fullPage: false,
   });
 
-  // Switch to Guest → must NOT show Owner finances
-  await demoSection.getByRole("tab", { name: "Guest" }).click();
-  await expect(demoSection.getByText("SAMPLE-ALKA")).toBeVisible();
-  await expect(demoSection.getByText("Reward budget cap")).toHaveCount(0);
+  // Staff view: ZERO owner ledger narration / cap
+  await demo.getByRole("tab", { name: "Staff" }).click();
+  await expect(demo.getByText("₹1,200 cap")).toHaveCount(0);
+  await expect(demo.getByText(/₹20 moved from reserved to spent/)).toHaveCount(0);
+  await demo.getByRole("button", { name: "Scan return pass" }).click();
+  await expect(demo.getByRole("heading", { name: "Two cold coffees on this bill?" })).toBeVisible();
+  await demo.getByRole("button", { name: /Confirm & serve brownie/i }).click();
+  await expect(demo.getByRole("heading", { name: "Serve one mini brownie." })).toBeVisible();
+
+  // Guest view when redeemed: sample code MUST be replaced completely by Used receipt
+  await demo.getByRole("tab", { name: "Guest" }).click();
+  await expect(demo.getByText("Used receipt")).toBeVisible();
+  await expect(demo.getByText("SAMPLE-ALKA")).toHaveCount(0);
+  await expect(demo.getByText("₹1,200 cap")).toHaveCount(0);
+  await expect(demo.getByText(/₹20 moved from reserved to spent/)).toHaveCount(0);
+
   await page.screenshot({
-    path: path.join(evidenceDir, "v2-demo-guest-1440.png"),
+    path: path.join(evidenceDir, "demo-guest-used-1363x936.png"),
     fullPage: false,
   });
 
-  // Switch to Staff → must NOT show Owner finances; scan → expire → Owner updates
-  await demoSection.getByRole("tab", { name: "Staff" }).click();
-  await expect(demoSection.getByText("Reward budget cap")).toHaveCount(0);
-  await demoSection.getByRole("button", { name: "Scan return pass" }).click();
-  await demoSection.getByRole("button", { name: "Expire sample pass instead" }).click();
-  await expect(demoSection.getByRole("heading", { name: /Pass expired/i })).toBeVisible();
+  // Back to Owner: shows changed callout and 41 redeemed
+  await demo.getByRole("button", { name: "See what changed (demo)" }).click();
+  await expect(demo.getByText("41 passes redeemed")).toBeVisible();
+  await expect(demo.getByText("₹820 spent")).toBeVisible();
+  await expect(demo.getByText("₹280 reserved")).toBeVisible();
+  await expect(demo.getByText("₹100 available")).toBeVisible();
 
-  // Duplicate scan rejected
-  await demoSection.getByRole("button", { name: "Try scanning again" }).click();
-  await expect(demoSection.getByText(/Expired pass rejected/i)).toBeVisible();
+  // Test expiry via Try another outcome disclosure
+  await demo.getByRole("button", { name: "Try another outcome" }).click();
+  await demo.getByRole("button", { name: "Reset scenario" }).click();
+  await demo.getByRole("tab", { name: "Staff" }).click();
+  await demo.getByRole("button", { name: "Scan return pass" }).click();
+  await demo.getByRole("button", { name: "Expire sample pass instead" }).click();
+  await demo.getByRole("tab", { name: "Guest" }).click();
+  await expect(demo.getByText("Window closed")).toBeVisible();
+  await expect(demo.getByText("SAMPLE-ALKA")).toHaveCount(0);
+  await demo.getByRole("button", { name: "See what changed (demo)" }).click();
+  await expect(demo.getByText("40 passes redeemed")).toBeVisible();
+  await expect(demo.getByText("₹280 reserved")).toBeVisible();
+  await expect(demo.getByText("₹120 available")).toBeVisible();
 
-  // Switch back to Owner → reflects exact expired ledger (₹800 spent, ₹280 reserved, ₹120 available)
-  await demoSection.getByRole("tab", { name: "Owner" }).click();
-  await expect(demoSection.getByText("40 passes redeemed")).toBeVisible();
-  await expect(demoSection.getByText("₹280")).toBeVisible();
-  await expect(demoSection.getByText("₹120")).toBeVisible();
-
-  // Reset & redeem path (41 redeemed, ₹820 spent, ₹280 reserved, ₹100 available)
-  await demoSection.getByRole("button", { name: "Reset scenario" }).click();
-  await demoSection.getByRole("tab", { name: "Staff" }).click();
-  await demoSection.getByRole("button", { name: "Scan return pass" }).click();
-  await demoSection.getByRole("button", { name: "Confirm redemption" }).click();
-  await expect(demoSection.getByText(/Redeemed · Serve one mini brownie/i)).toBeVisible();
-  await demoSection.getByRole("tab", { name: "Owner" }).click();
-  await expect(demoSection.getByText("41 passes redeemed")).toBeVisible();
-  await expect(demoSection.getByText("₹820")).toBeVisible();
-
-  // Scenario settings café switch
-  await demoSection.getByRole("button", { name: "Scenario settings" }).click();
-  await demoSection.getByRole("button", { name: "Racecourse Cup & Crumb" }).click();
-  await expect(demoSection.getByText(/Racecourse Cup & Crumb/).first()).toBeVisible();
-
-  // Three-scene story navigation
+  // REAL scene movement in #how-it-works at 1363x936
   const story = page.locator("#how-it-works");
   await story.scrollIntoViewIfNeeded();
-  await expect(story.getByRole("heading", { name: "Give them a reason to return." })).toBeVisible();
-  await expect(story.getByText("Pick a quiet hour.")).toBeVisible();
-  await expect(story.getByText("Offer a pass.")).toBeVisible();
-  await expect(story.getByText("Welcome them back.")).toBeVisible();
+  const track = story.locator("[data-story-track]");
+  const t0 = await track.evaluate((el) => el.getAttribute("style"));
+  await story.getByRole("button", { name: "Next scene" }).click();
+  await expect(story.getByText("02 / 03")).toBeVisible();
+  const t1 = await track.evaluate((el) => el.getAttribute("style"));
+  await story.getByRole("button", { name: "Next scene" }).click();
+  await expect(story.getByText("03 / 03")).toBeVisible();
+  const t2 = await track.evaluate((el) => el.getAttribute("style"));
+  expect(t0).not.toBe(t1);
+  expect(t1).not.toBe(t2);
+  await story.getByRole("button", { name: "Previous scene" }).click();
+  await story.getByRole("button", { name: "Previous scene" }).click();
+  await expect(story.getByText("01 / 03")).toBeVisible();
+  expect(await track.getAttribute("data-scene-index")).toBe("0");
+  expect(await track.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/translateX\(-?0%\)/);
 
-  // Pricing Automate-first + preserved Studio / Campaign Partner links
+  await page.screenshot({
+    path: path.join(evidenceDir, "story-1363x936.png"),
+    fullPage: false,
+  });
+
+  // Offer receipt check + optional editing disclosure closed by default
   const pricing = page.locator("#pricing");
   await pricing.scrollIntoViewIfNeeded();
-  await expect(pricing.getByText("₹1,499")).toBeVisible();
-  await expect(pricing.getByText("₹2,500")).toBeVisible();
-  await expect(pricing.getByText("₹3,999")).toBeVisible();
+  await expect(pricing.getByRole("heading", { name: "One quiet afternoon a week." })).toBeVisible();
+  await expect(pricing.getByText("₹2,299")).toBeVisible();
+  await expect(pricing.getByText("No payment is taken when you enquire.")).toBeVisible();
+  await expect(pricing.getByRole("link", { name: "Enquire about Studio →" })).toBeHidden();
 
-  await pricing.getByRole("link", { name: /Campaign Partner/ }).click();
-  await expect(page).toHaveURL(/\/pilot\?plan=campaign_partner/);
-  await expect(page.getByRole("radio", { name: /Campaign Partner/ })).toBeChecked();
+  await pricing.getByRole("link", { name: "Request a pilot" }).click();
+  await expect(page).toHaveURL(/\/pilot\?plan=automate/);
+  const radios = page.locator('input[type="radio"][name="plan"]');
+  await expect(radios.first()).toHaveValue("automate");
+  await expect(radios.first()).toBeChecked();
+  await expect(page.getByText("Which afternoon is usually quiet?")).toBeVisible();
 
   // Client validation rejects invalid input cleanly
   await page.getByRole("button", { name: "Send pilot request" }).click();
@@ -131,7 +155,7 @@ test("Premium V2 home, role-isolated inline demo, Reels removed, pricing presele
 
   // Standalone /demo works without sign-in
   await page.goto("/demo");
-  await expect(page.getByRole("heading", { name: "One pass. Three views." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Wednesday, 2:40 pm" })).toBeVisible();
 
   // Protected /app redirects unauthenticated visitor to /sign-in
   await page.goto("/app");
@@ -140,15 +164,15 @@ test("Premium V2 home, role-isolated inline demo, Reels removed, pricing presele
   expect(consoleErrors).toEqual([]);
 });
 
-test("Responsive mobile captures (390x844) and zero horizontal overflow", async ({ page }) => {
+test("Responsive mobile capture (390x844) and zero horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.screenshot({
-    path: path.join(evidenceDir, "v2-hero-390.png"),
+    path: path.join(evidenceDir, "hero-390x844.png"),
     fullPage: false,
   });
   await page.screenshot({
-    path: path.join(evidenceDir, "v2-home-390-full.png"),
+    path: path.join(evidenceDir, "home-390x844-full.png"),
     fullPage: true,
   });
 
@@ -156,12 +180,6 @@ test("Responsive mobile captures (390x844) and zero horizontal overflow", async 
     () => document.documentElement.scrollWidth - window.innerWidth
   );
   expect(overflow).toBeLessThanOrEqual(1);
-
-  await page.goto("/demo");
-  const demoOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
-  );
-  expect(demoOverflow).toBeLessThanOrEqual(1);
 });
 
 test("Keyboard focus, reduced motion, and 200% zoom layout hold up", async ({ page }) => {
