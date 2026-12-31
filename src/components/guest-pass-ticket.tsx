@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { CalendarPlus, QrCode, X } from "lucide-react";
+import { CalendarPlus, CheckCircle2, QrCode, X } from "lucide-react";
 import { buildReturnPassIcs } from "@/lib/ics";
 import { formatIstDate, formatWindowRangeIst } from "@/lib/schedule";
+import { BrandLogo } from "@/components/brand-logo";
 
 interface StoredPassPayload {
   guestAccessToken: string;
@@ -66,14 +67,16 @@ export function GuestPassTicket({ passId }: { passId: string }) {
     };
   }, [passId]);
 
+  const isClosed = statusCode === "used" || statusCode === "expired";
+
   async function toggleQr() {
-    if (!stored) return;
+    if (!stored || isClosed) return;
     if (!showQr && !qrUrl) {
       const url = await QRCode.toDataURL(stored.redeemQrPayload, {
         margin: 4,
         width: 300,
         errorCorrectionLevel: "M",
-        color: { dark: "#16372B", light: "#FFFFFF" },
+        color: { dark: "#211B17", light: "#FFFFFF" },
       });
       setQrUrl(url);
     }
@@ -106,6 +109,7 @@ export function GuestPassTicket({ passId }: { passId: string }) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-5">
         <div className="max-w-sm text-center space-y-3">
+          <BrandLogo tone="dark" className="h-[18px] w-auto mx-auto mb-2" />
           <h1 className="font-display text-3xl text-[var(--ink)]">Pass not found here</h1>
           <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
             Passes are stored directly in the browser where you saved them. If you switched
@@ -120,19 +124,21 @@ export function GuestPassTicket({ passId }: { passId: string }) {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] px-5 py-10 flex items-center justify-center">
-      <div className="w-full max-w-sm space-y-6">
-        {/* Deep-jade perforated guest ticket */}
-        <article className="bg-[var(--hero-mid)] text-[var(--hero-cream)] rounded-3xl overflow-hidden border border-[var(--hero-rule)] shadow-sm">
+      <div className="w-full max-w-sm space-y-5">
+        {/* Warm printed return pass ticket — zero owner links or accounting text */}
+        <article className="hh-paper-card text-[var(--ink)] rounded-[24px] overflow-hidden border border-[#C9B99F] shadow-[0_20px_42px_-18px_rgba(33,27,23,0.3)]">
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-[var(--gold)]">{p.cafeName}</p>
+              <BrandLogo tone="dark" className="h-[15px] w-auto opacity-90" decorative />
               <span
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                   statusCode === "valid_now"
-                    ? "bg-[var(--gold-cta)] text-[var(--hero-deep)]"
-                    : statusCode === "used" || statusCode === "expired"
-                      ? "bg-[var(--warn-bg)] text-[var(--warn-ink)]"
-                      : "bg-white/15 text-[var(--hero-cream)]"
+                    ? "bg-[var(--jade-soft)] text-[var(--jade)]"
+                    : statusCode === "used"
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      : statusCode === "expired"
+                        ? "bg-[var(--warn-bg)] text-[var(--warn-ink)] border border-[var(--warn-border)]"
+                        : "bg-[var(--surface)] text-[var(--ink-muted)]"
                 }`}
               >
                 {statusLabel}
@@ -140,26 +146,47 @@ export function GuestPassTicket({ passId }: { passId: string }) {
             </div>
 
             <div>
-              <h1 className="font-display text-3xl font-normal leading-tight text-[var(--hero-cream)]">{p.rewardItem}</h1>
-              <p className="text-sm text-[var(--hero-muted)] mt-1">
-                with <strong className="text-[var(--hero-cream)]">{p.qualifyingPurchase}</strong>
+              <p className="text-sm font-medium text-[var(--accent)]">{p.cafeName}</p>
+              <h1 className="font-display text-3xl font-normal leading-tight text-[var(--ink)] mt-1">
+                {p.rewardItem}
+              </h1>
+              <p className="text-sm text-[var(--ink-muted)] mt-1">
+                with <strong className="text-[var(--ink)]">{p.qualifyingPurchase}</strong>
               </p>
             </div>
           </div>
 
           {/* Perforation divider */}
-          <div className="border-t border-dashed border-[var(--gold)]/35 ticket-notch-left ticket-notch-right" />
+          <div
+            className="border-t border-dashed border-[#BFA98B] ticket-notch-left ticket-notch-right"
+            style={{ "--notch-bg": "var(--bg)" } as React.CSSProperties}
+          />
 
           <div className="p-6 space-y-5">
             <div className="space-y-1 text-sm tabular-nums">
-              <p className="font-semibold text-[var(--hero-cream)]">{formatIstDate(p.returnDate)}</p>
-              <p className="text-xs text-[var(--hero-muted)]">
-                {formatWindowRangeIst(p.startTimeLocal, p.endTimeLocal)}
+              <p className="font-semibold text-[var(--ink)]">{formatIstDate(p.returnDate)}</p>
+              <p className="text-xs text-[var(--ink-muted)]">
+                {formatWindowRangeIst(p.startTimeLocal, p.endTimeLocal)} · IST
               </p>
             </div>
 
-            {showQr ? (
-              <div className="bg-white rounded-xl p-5 text-center space-y-3">
+            {statusCode === "used" ? (
+              <div className="rounded-xl bg-[#EFE8DA] border border-[#C9B99F] p-5 text-center space-y-1.5">
+                <CheckCircle2 className="h-6 w-6 text-[var(--jade)] mx-auto" aria-hidden="true" />
+                <p className="text-sm font-semibold text-[var(--ink)]">Used receipt</p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  This pass has already been redeemed once.
+                </p>
+              </div>
+            ) : statusCode === "expired" ? (
+              <div className="rounded-xl bg-[#EFE8DA] border border-[var(--warn-border)] p-5 text-center space-y-1.5">
+                <p className="text-sm font-semibold text-[var(--warn-ink)]">Window closed</p>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  This return window has ended and this pass can no longer be redeemed.
+                </p>
+              </div>
+            ) : showQr ? (
+              <div className="bg-white border border-[#D8CDBC] rounded-xl p-5 text-center space-y-3">
                 {qrUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -185,7 +212,7 @@ export function GuestPassTicket({ passId }: { passId: string }) {
               <button
                 type="button"
                 onClick={toggleQr}
-                className="w-full min-h-[52px] bg-[var(--gold-cta)] text-[var(--hero-deep)] text-sm font-semibold rounded-full hover:bg-[var(--gold-cta-hover)] inline-flex items-center justify-center gap-2 transition-colors"
+                className="hh-press w-full min-h-[54px] bg-[var(--ink)] text-[var(--bg)] text-sm font-semibold rounded-full hover:bg-[var(--accent)] inline-flex items-center justify-center gap-2"
               >
                 <QrCode className="h-4 w-4" aria-hidden="true" />
                 Show my QR code
@@ -194,17 +221,19 @@ export function GuestPassTicket({ passId }: { passId: string }) {
           </div>
         </article>
 
-        <button
-          type="button"
-          onClick={downloadReminder}
-          className="w-full min-h-[48px] border border-[var(--ink)] text-[var(--ink)] text-sm font-semibold rounded-sm hover:bg-[var(--surface)] inline-flex items-center justify-center gap-2"
-        >
-          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-          Add calendar reminder (.ics)
-        </button>
+        {!isClosed && (
+          <button
+            type="button"
+            onClick={downloadReminder}
+            className="hh-press w-full min-h-[48px] border border-[var(--ink)] text-[var(--ink)] text-sm font-semibold rounded-full hover:bg-[var(--surface)] inline-flex items-center justify-center gap-2"
+          >
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+            Add calendar reminder (.ics)
+          </button>
+        )}
 
         <p className="text-xs text-center text-[var(--ink-muted)] leading-relaxed">
-          Saved on this browser without an account or phone number. Clearing your browser data
+          Saved on this browser without an account or phone number. Clearing browser data
           removes access here. Calendar reminders contain no pass codes or private links.
         </p>
       </div>

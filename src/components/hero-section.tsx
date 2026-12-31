@@ -1,496 +1,148 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
-import { CupPosterSvg } from "@/components/hero-cup-fallback";
-import type { CupSceneController } from "@/lib/hero-cup-webgl";
-import type { Canvas2DCupController } from "@/lib/hero-cup-canvas2d";
-
-const DEFAULT_YAW = 0.19;
-const DEFAULT_ELEV = 0.53;
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { OpeningIntro } from "@/components/opening-intro";
+import { InteractivePassCard } from "@/components/interactive-pass-card";
 
 /**
- * Stationary 120-tick clock dial drawn behind the cup.
- * Highlights the 2 pm – 5 pm quiet-hour sector (60° to 150° from 12 o'clock)
- * in warm champagne gold to tie the dial directly to the Wednesday return pass.
+ * See You Wednesday — Full-bleed photographic café table hero.
+ *
+ * Single semantic DOM tree shared across mobile (390×844) and desktop (1280–1920):
+ * - One <h1>, one proposition, one CTA pair, one interactive return pass.
+ * - Separate portrait & landscape table photographs via <picture>.
  */
-function ClockDialBackdrop() {
-  const ticks = Array.from({ length: 120 }, (_, i) => i);
-  // 2 pm = 60° clockwise from 12 (-30° standard); 5 pm = 150° clockwise from 12 (60° standard)
-  const rArc = 240;
-  const startRad = (60 - 90) * (Math.PI / 180);
-  const endRad = (150 - 90) * (Math.PI / 180);
-  const sx = 280 + Math.cos(startRad) * rArc;
-  const sy = 280 + Math.sin(startRad) * rArc;
-  const ex = 280 + Math.cos(endRad) * rArc;
-  const ey = 280 + Math.sin(endRad) * rArc;
-
-  return (
-    <svg
-      viewBox="0 0 560 560"
-      className="w-full h-full pointer-events-none select-none"
-      aria-hidden="true"
-    >
-      <circle
-        cx="280"
-        cy="280"
-        r="256"
-        fill="none"
-        stroke="rgba(238, 213, 160, 0.12)"
-        strokeWidth="1"
-      />
-      <circle
-        cx="280"
-        cy="280"
-        r="224"
-        fill="none"
-        stroke="rgba(238, 213, 160, 0.06)"
-        strokeWidth="1"
-      />
-      {/* Highlighted 2 pm – 5 pm offer window arc */}
-      <path
-        d={`M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${rArc} ${rArc} 0 0 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`}
-        fill="none"
-        stroke="#EED5A0"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeOpacity="0.88"
-      />
-      {ticks.map((i) => {
-        const angle = (i / 120) * Math.PI * 2 - Math.PI / 2;
-        const isMajor = i % 30 === 0;
-        const isHour = i % 10 === 0;
-        const inWindow = i >= 20 && i <= 50; // 2:00 – 5:00 sector
-        const rOuter = 256;
-        const rInner = isMajor ? 234 : isHour ? 241 : 248;
-        const x1 = 280 + Math.cos(angle) * rOuter;
-        const y1 = 280 + Math.sin(angle) * rOuter;
-        const x2 = 280 + Math.cos(angle) * rInner;
-        const y2 = 280 + Math.sin(angle) * rInner;
-        return (
-          <line
-            key={i}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke={inWindow || isMajor ? "#EED5A0" : "rgba(238, 213, 160, 0.22)"}
-            strokeWidth={isMajor ? 2 : inWindow && isHour ? 1.5 : 0.9}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
-/** Delicate tapered translucent steam wisps fading well below the headline. */
-function SteamWisps() {
-  return (
-    <svg
-      viewBox="0 0 240 120"
-      className="absolute left-1/2 top-[3%] -translate-x-1/2 w-[38%] h-auto pointer-events-none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="hh-wisp-a" x1="0%" y1="100%" x2="0%" y2="0%">
-          <stop offset="0%" stopColor="#FBF8EF" stopOpacity="0" />
-          <stop offset="35%" stopColor="#FBF8EF" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#FBF8EF" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="hh-wisp-b" x1="0%" y1="100%" x2="0%" y2="0%">
-          <stop offset="0%" stopColor="#EED5A0" stopOpacity="0" />
-          <stop offset="40%" stopColor="#EED5A0" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#EED5A0" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M86 112 C74 86, 98 62, 82 22 C86 22, 108 58, 92 112 Z"
-        fill="url(#hh-wisp-a)"
-        className="hh-steam-line"
-      />
-      <path
-        d="M126 114 C140 84, 114 54, 130 16 C135 16, 152 58, 134 114 Z"
-        fill="url(#hh-wisp-b)"
-        style={{ animationDelay: "1.9s" }}
-        className="hh-steam-line"
-      />
-    </svg>
-  );
-}
-
-type RendererKind = "idle" | "webgl" | "canvas2d" | "none";
-
 export function HeroSection() {
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const webglCtrlRef = useRef<CupSceneController | null>(null);
-  const canvas2dCtrlRef = useRef<Canvas2DCupController | null>(null);
-  const loadingRef = useRef(false);
-
-  const yawRef = useRef(DEFAULT_YAW);
-  const elevRef = useRef(DEFAULT_ELEV);
-  const draggingRef = useRef(false);
-  const lastPtrRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-
-  const [rendererKind, setRendererKind] = useState<RendererKind>("idle");
-  const [viewMode, setViewMode] = useState<"porcelain" | "particles">("porcelain");
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const [motionPaused, setMotionPaused] = useState(false);
-  const [cursorBadge, setCursorBadge] = useState<{
-    visible: boolean;
-    x: number;
-    y: number;
-    text: string;
-  }>({
-    visible: false,
+  const heroRef = useRef<HTMLElement | null>(null);
+  const [introEntering, setIntroEntering] = useState(false);
+  const [pointerOffset, setPointerOffset] = useState<{ x: number; y: number }>({
     x: 0,
     y: 0,
-    text: "Drag to rotate",
   });
 
-  // Sync motion pause to <html> so CSS keyframes and Story pause cleanly
   useEffect(() => {
-    const html = document.documentElement;
-    if (motionPaused) html.setAttribute("data-motion", "paused");
-    else html.removeAttribute("data-motion");
-  }, [motionPaused]);
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (mq?.matches) return;
 
-  const disposeActive = useCallback(() => {
-    webglCtrlRef.current?.dispose();
-    webglCtrlRef.current = null;
-    canvas2dCtrlRef.current?.dispose();
-    canvas2dCtrlRef.current = null;
+    const handleMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !heroRef.current) return;
+      const r = heroRef.current.getBoundingClientRect();
+      if (r.height <= 0) return;
+      const nx = (e.clientX / r.width - 0.5) * 2;
+      const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      setPointerOffset({
+        x: Math.max(-7, Math.min(7, nx * 6.5)),
+        y: Math.max(-5, Math.min(5, ny * 4.5)),
+      });
+    };
+
+    const el = heroRef.current;
+    el?.addEventListener("pointermove", handleMove, { passive: true });
+    return () => el?.removeEventListener("pointermove", handleMove);
   }, []);
 
-  /**
-   * Initializes WebGL when available; otherwise seamlessly drops to the Canvas 2D
-   * projected point-cloud silhouette so Particle view & drag ALWAYS work cleanly.
-   */
-  const ensureRenderer = useCallback(
-    async (requestedMode: "porcelain" | "particles"): Promise<RendererKind> => {
-      if (webglCtrlRef.current) {
-        webglCtrlRef.current.setMode(requestedMode);
-        webglCtrlRef.current.setOrientation(yawRef.current, elevRef.current);
-        return "webgl";
-      }
-      if (canvas2dCtrlRef.current) {
-        canvas2dCtrlRef.current.setOrientation(yawRef.current, elevRef.current);
-        return "canvas2d";
-      }
-      if (loadingRef.current || !canvasRef.current || !stageRef.current) {
-        return rendererKind;
-      }
-
-      loadingRef.current = true;
-      const rect = stageRef.current.getBoundingClientRect();
-      const w = Math.max(260, Math.round(rect.width));
-      const h = Math.max(260, Math.round(rect.height));
-
-      // Try WebGL first; guard cleanly against software-disabled WebGL environments
-      if (rendererKind !== "canvas2d" && rendererKind !== "none") {
-        try {
-          const mod = await import("@/lib/hero-cup-webgl");
-          const ctrl = mod.createCupScene(canvasRef.current, w, h);
-          ctrl.setOrientation(yawRef.current, elevRef.current);
-          ctrl.setMode(requestedMode);
-          webglCtrlRef.current = ctrl;
-          setRendererKind("webgl");
-          loadingRef.current = false;
-          return "webgl";
-        } catch {
-          // Fall through cleanly to Canvas 2D point cloud!
-        }
-      }
-
-      try {
-        const mod2d = await import("@/lib/hero-cup-canvas2d");
-        const ctrl2d = mod2d.createCanvas2DCup(canvasRef.current, w, h);
-        ctrl2d.setOrientation(yawRef.current, elevRef.current);
-        canvas2dCtrlRef.current = ctrl2d;
-        setRendererKind("canvas2d");
-        loadingRef.current = false;
-        return "canvas2d";
-      } catch {
-        setRendererKind("none");
-        loadingRef.current = false;
-        return "none";
-      }
-    },
-    [rendererKind]
-  );
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const handleLost = (e: Event) => {
-      e.preventDefault();
-      webglCtrlRef.current?.dispose();
-      webglCtrlRef.current = null;
-      setRendererKind("idle");
-    };
-    canvas?.addEventListener("webglcontextlost", handleLost);
-
-    const onResize = () => {
-      if (!stageRef.current) return;
-      const rect = stageRef.current.getBoundingClientRect();
-      webglCtrlRef.current?.resize(rect.width, rect.height);
-      canvas2dCtrlRef.current?.resize(rect.width, rect.height);
-    };
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      canvas?.removeEventListener("webglcontextlost", handleLost);
-      window.removeEventListener("resize", onResize);
-      disposeActive();
-    };
-  }, [disposeActive]);
-
-  const canRotate = rendererKind !== "none";
-  const showCanvas =
-    rendererKind === "webgl" || (rendererKind === "canvas2d" && viewMode === "particles");
-
-  function applyOrientation(y: number, e: number) {
-    yawRef.current = y;
-    elevRef.current = Math.max(0.255, Math.min(0.88, e));
-    webglCtrlRef.current?.setOrientation(yawRef.current, elevRef.current);
-    canvas2dCtrlRef.current?.setOrientation(yawRef.current, elevRef.current);
-  }
-
-  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (!canRotate) return;
-    draggingRef.current = true;
-    lastPtrRef.current = { x: e.clientX, y: e.clientY };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    setHasInteracted(true);
-    setCursorBadge((prev) => ({ ...prev, text: "Rotate" }));
-    void ensureRenderer(viewMode);
-  }
-
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!canRotate) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (e.pointerType === "mouse" && !motionPaused) {
-      setCursorBadge({
-        visible: true,
-        x: e.clientX - rect.left + 14,
-        y: e.clientY - rect.top + 14,
-        text: draggingRef.current ? "Rotate" : "Drag to rotate",
-      });
-    }
-    if (!draggingRef.current) return;
-    const dx = e.clientX - lastPtrRef.current.x;
-    const dy = e.clientY - lastPtrRef.current.y;
-    lastPtrRef.current = { x: e.clientX, y: e.clientY };
-    applyOrientation(yawRef.current + dx * 0.0085, elevRef.current + dy * 0.005);
-  }
-
-  function handlePointerUp(e: React.PointerEvent<HTMLDivElement>) {
-    draggingRef.current = false;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
-    setCursorBadge((prev) => ({ ...prev, text: "Drag to rotate" }));
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (!canRotate) return;
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setHasInteracted(true);
-      void ensureRenderer(viewMode).then(() => applyOrientation(yawRef.current - 0.2, elevRef.current));
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setHasInteracted(true);
-      void ensureRenderer(viewMode).then(() => applyOrientation(yawRef.current + 0.2, elevRef.current));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setHasInteracted(true);
-      void ensureRenderer(viewMode).then(() => applyOrientation(yawRef.current, elevRef.current + 0.06));
-    } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setHasInteracted(true);
-      void ensureRenderer(viewMode).then(() => applyOrientation(yawRef.current, elevRef.current - 0.06));
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      applyOrientation(DEFAULT_YAW, DEFAULT_ELEV);
-      setHasInteracted(false);
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setHasInteracted(true);
-      void ensureRenderer(viewMode).then(() => applyOrientation(yawRef.current + 0.35, elevRef.current));
-    }
-  }
-
-  async function toggleViewMode() {
-    const next = viewMode === "porcelain" ? "particles" : "porcelain";
-    setViewMode(next);
-    setHasInteracted(true);
-    const kind = await ensureRenderer(next);
-    if (kind === "webgl") {
-      webglCtrlRef.current?.setMode(next);
-    }
-  }
-
-  function resetCup() {
-    applyOrientation(DEFAULT_YAW, DEFAULT_ELEV);
-    setViewMode("porcelain");
-    webglCtrlRef.current?.setMode("porcelain");
-    setHasInteracted(false);
+  function handleTryWednesday() {
+    window.dispatchEvent(new CustomEvent("hh:demo-view", { detail: { role: "owner" } }));
   }
 
   return (
     <section
-      className="on-dark relative w-full overflow-hidden"
-      style={{
-        background:
-          "radial-gradient(circle at 70% 42%, #19453c 0%, #0E302A 38%, #081F1C 76%)",
-      }}
+      ref={heroRef}
+      aria-label="HouseHour — See you Wednesday"
+      className="on-dark relative w-full overflow-hidden bg-[#1B1410] text-[var(--hero-cream)]"
     >
-      <div className="hh-container pt-[40px] pb-[32px] md:pt-[56px] md:pb-[40px]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[24px] lg:gap-[24px] items-center">
-          {/* 51% Left Copy Column */}
-          <div className="lg:col-span-6 space-y-[24px] relative z-10">
-            <h1 className="font-display type-hero font-normal text-[var(--hero-cream)]">
-              Turn quiet hours
+      {/* Full-bleed café table photograph (separate portrait & landscape crops) */}
+      <div
+        className="absolute inset-0 overflow-hidden pointer-events-none"
+        style={{
+          transform: `translate3d(${pointerOffset.x.toFixed(1)}px, ${pointerOffset.y.toFixed(1)}px, 0) scale(1.025)`,
+          transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcSet="/images/hero-table-mobile.webp"
+            type="image/webp"
+          />
+          <img
+            src="/images/hero-table-desktop.webp"
+            alt="Warm worn oak café table in golden late-afternoon window light, with an iced cold coffee on a dark stoneware saucer, a faint coffee ring, and a hand reaching for the glass"
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center md:object-[62%_38%]"
+          />
+        </picture>
+
+        {/* Controlled local scrims preserving sunlit wood & glass while ensuring AA contrast */}
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(27,20,16,0.78) 0%, rgba(27,20,16,0.52) 42%, rgba(27,20,16,0.08) 70%, rgba(27,20,16,0.22) 100%), linear-gradient(180deg, rgba(27,20,16,0.44) 0%, rgba(27,20,16,0.05) 32%, rgba(27,20,16,0.18) 62%, rgba(27,20,16,0.82) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="md:hidden absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(27,20,16,0.82) 0%, rgba(27,20,16,0.62) 38%, rgba(27,20,16,0.16) 62%, rgba(27,20,16,0.42) 100%)",
+          }}
+        />
+      </div>
+
+      {/* Branded 1.1s first-visit opening animation (SVG/CSS only, fail-open) */}
+      <OpeningIntro
+        onPhaseChange={(phase) => {
+          setIntroEntering(phase === "handoff" || phase === "settle");
+        }}
+      />
+
+      {/* Single semantic foreground layout across phone and desktop */}
+      <div className="hh-container relative z-10 min-h-[100svh] md:min-h-[680px] md:h-[min(100svh,880px)] flex flex-col justify-between md:justify-end pt-[82px] pb-[26px] md:pt-[108px] md:pb-[48px] gap-[24px]">
+        <div className="flex flex-col flex-1 justify-between md:flex-none md:grid md:grid-cols-12 md:gap-[24px] md:items-end w-full">
+          {/* Editorial headline + proposition + actions */}
+          <div className="md:col-span-7 space-y-[14px] md:space-y-[20px] pt-[6px] md:pt-0 md:pb-[8px]">
+            <h1 className="font-display type-hero font-normal text-[#F6F1E7] drop-shadow-[0_4px_24px_rgba(27,20,16,0.55)]">
+              See you
               <br />
-              into{" "}
-              <em className="italic font-normal text-[var(--gold)]">
-                return visits.
-              </em>
+              Wednesday
+              <span className="text-[var(--accent-bright)]">.</span>
             </h1>
-            <p className="text-[16px] sm:text-[18px] leading-[1.58] text-[var(--hero-muted)] max-w-[460px]">
-              After they pay, give guests a pass for your quieter hours. You choose the
-              reward, set a limit and see how many passes come back.
+            <p className="text-[15px] md:text-[17px] lg:text-[19px] leading-[1.48] md:leading-[1.52] text-[#F6F1E7]/92 max-w-[34ch] md:max-w-[46ch] drop-shadow-[0_2px_12px_rgba(27,20,16,0.55)]">
+              Give today’s guests a reason to come back when your café is quiet. You choose the
+              reward and set the spending limit.
             </p>
-            <div className="flex flex-wrap items-center gap-[16px] pt-[8px]">
-              <a
-                href="#interactive-demo"
-                className="inline-flex items-center justify-center gap-[8px] min-h-[52px] px-[28px] rounded-full bg-[var(--gold-cta)] text-[var(--hero-deep)] text-[15px] font-semibold hover:bg-[var(--gold-cta-hover)] transition-colors duration-150"
+            <div className="flex flex-wrap items-center gap-[14px] md:gap-[20px] pt-[4px]">
+              <Link
+                href="/#interactive-demo"
+                onClick={handleTryWednesday}
+                className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[48px] md:min-h-[52px] px-[22px] md:px-[28px] rounded-full bg-[#F6F1E7] text-[#211B17] text-[15px] font-semibold hover:bg-[var(--brass)] shadow-[0_12px_28px_-10px_rgba(27,20,16,0.5)]"
               >
                 Try a Wednesday
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </Link>
               <a
-                href="#how-it-works"
-                className="inline-flex items-center min-h-[48px] px-[8px] text-[15px] font-medium text-[var(--hero-cream)] underline underline-offset-4 decoration-[var(--gold)]/60 hover:decoration-[var(--gold)]"
+                href="#pricing"
+                className="hh-link-underline inline-flex items-center min-h-[44px] md:min-h-[48px] px-[12px] md:px-[6px] rounded-full md:rounded-none bg-[#1B1410]/55 md:bg-transparent text-[14px] md:text-[15px] font-medium text-[#F6F1E7] drop-shadow-[0_1px_8px_rgba(27,20,16,0.85)]"
               >
-                How it works
+                See pricing
               </a>
             </div>
           </div>
 
-          {/* 49% Right Wide Sculptural Cup Stage (~560px desktop, ~90vw phone) */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center relative">
-            <div
-              ref={stageRef}
-              tabIndex={canRotate ? 0 : undefined}
-              role={canRotate ? "application" : "img"}
-              aria-label="Fluted jade coffee cup inside a 2 pm to 5 pm return window dial. Drag horizontally or use arrow keys to rotate."
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              onPointerLeave={() => setCursorBadge((prev) => ({ ...prev, visible: false }))}
-              onKeyDown={handleKeyDown}
-              className={`relative w-[90vw] max-w-[560px] lg:w-full aspect-square select-none touch-pan-y rounded-full focus-visible:outline-2 focus-visible:outline-[var(--gold)] ${
-                canRotate ? "cursor-grab active:cursor-grabbing" : ""
-              }`}
-            >
-              {/* Stationary 120-tick dial with gold 2–5 pm offer arc */}
-              <div className="absolute inset-0">
-                <ClockDialBackdrop />
-              </div>
-
-              {/* Translucent tapered wisps fading well below heading */}
-              <SteamWisps />
-
-              {/* Immediate wide SVG poster + progressive WebGL / Canvas 2D layer */}
-              <div className="relative w-full h-full hh-float">
-                <div
-                  className={`absolute inset-0 transition-opacity duration-300 ${
-                    showCanvas ? "opacity-0 pointer-events-none" : "opacity-100"
-                  }`}
-                >
-                  <CupPosterSvg />
-                </div>
-                <canvas
-                  ref={canvasRef}
-                  className={`w-full h-full block transition-opacity duration-300 ${
-                    showCanvas ? "opacity-100" : "opacity-0 pointer-events-none"
-                  }`}
-                />
-              </div>
-
-              {/* Cursor badge strictly over working artwork on fine pointers */}
-              {canRotate && cursorBadge.visible && (
-                <span
-                  aria-hidden="true"
-                  className="hidden lg:inline-flex pointer-events-none absolute z-20 px-[12px] py-[4px] rounded-full bg-[var(--hero-deep)]/90 border border-[var(--gold)]/40 text-[12px] font-medium text-[var(--gold)] whitespace-nowrap"
-                  style={{
-                    left: `${Math.min(410, Math.max(8, cursorBadge.x))}px`,
-                    top: `${Math.min(460, Math.max(8, cursorBadge.y))}px`,
-                  }}
-                >
-                  {cursorBadge.text}
-                </span>
-              )}
+          {/* Separate tactile Return Pass resting across the sunlit oak patch */}
+          <div className="md:col-span-5 flex justify-center md:justify-end pt-[8px] md:pt-0 md:pb-[4px] lg:pb-[18px]">
+            <div className="w-full max-w-[346px] md:max-w-[428px]">
+              <InteractivePassCard entering={introEntering} />
             </div>
-
-            {/* Quiet edge controls: single mode switch + 44px pause icon (+ Reset only after interaction) */}
-            {canRotate && (
-              <div className="mt-[8px] flex items-center justify-center gap-[8px]">
-                <button
-                  type="button"
-                  onClick={toggleViewMode}
-                  aria-pressed={viewMode === "particles"}
-                  className="inline-flex items-center gap-[6px] min-h-[44px] px-[18px] rounded-full bg-[#0e302a]/85 backdrop-blur-md border border-[var(--hero-rule)] text-[13px] font-medium text-[var(--hero-cream)] hover:border-[var(--gold)]/60 transition-colors"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--gold)]" aria-hidden="true" />
-                  {viewMode === "porcelain" ? "Particle view" : "Porcelain view"}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={motionPaused}
-                  aria-label={motionPaused ? "Resume motion" : "Pause motion"}
-                  onClick={() => setMotionPaused((v) => !v)}
-                  className="inline-flex items-center justify-center h-[44px] w-[44px] rounded-full bg-[#0e302a]/85 backdrop-blur-md border border-[var(--hero-rule)] text-[var(--hero-cream)] hover:border-[var(--gold)]/60 transition-colors"
-                >
-                  {motionPaused ? (
-                    <Play className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-                {hasInteracted && (
-                  <button
-                    type="button"
-                    onClick={resetCup}
-                    aria-label="Reset cup angle"
-                    className="inline-flex items-center gap-[6px] min-h-[44px] px-[14px] rounded-full bg-[#0e302a]/85 backdrop-blur-md border border-[var(--hero-rule)] text-[13px] font-medium text-[var(--hero-cream)] hover:border-[var(--gold)]/60 transition-colors"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reset
-                  </button>
-                )}
-              </div>
-            )}
           </div>
         </div>
-
-        {/* Lower-edge handoff: peek of the exact Wednesday guest ticket before explanation begins */}
-        <a
-          href="#interactive-demo"
-          className="mt-[28px] md:mt-[12px] max-w-[520px] flex items-center justify-between gap-[16px] px-[20px] py-[14px] rounded-t-[18px] bg-[var(--hero-mid)]/95 border border-b-0 border-[var(--gold)]/35 hover:border-[var(--gold)]/70 transition-colors"
-        >
-          <div className="min-w-0">
-            <p className="text-[12px] font-semibold tracking-[0.04em] text-[var(--gold)] tabular-nums">
-              Wed 6 Jan · 2–5 pm IST
-            </p>
-            <p className="text-[14px] sm:text-[15px] text-[var(--hero-cream)] truncate">
-              A mini brownie with two cold coffees
-            </p>
-          </div>
-          <span className="text-[13px] font-semibold text-[var(--gold)] shrink-0 whitespace-nowrap">
-            See pass ↓
-          </span>
-        </a>
       </div>
     </section>
   );

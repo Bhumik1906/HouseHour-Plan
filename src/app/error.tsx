@@ -19,14 +19,14 @@ export default function GlobalError({
   }, [error.digest]);
 
   return (
-    <div className="mx-auto max-w-lg px-5 py-20 text-center space-y-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--clay)]">
+    <div className="mx-auto max-w-lg px-5 py-24 text-center space-y-5">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
         {brandConfig.name}
       </p>
-      <h1 className="font-display text-3xl sm:text-4xl font-normal text-[var(--ink)]">
+      <h1 className="font-display text-3xl sm:text-5xl font-normal text-[var(--ink)]">
         Something went wrong.
       </h1>
-      <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
+      <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
         No recorded passes or budget balances were modified by this display error. You can
         safely retry or return home.
       </p>
@@ -34,13 +34,13 @@ export default function GlobalError({
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center justify-center min-h-[46px] px-5 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+          className="hh-press inline-flex items-center justify-center min-h-[46px] px-6 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-full hover:bg-[var(--accent-hover)]"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="inline-flex items-center justify-center min-h-[46px] px-5 border border-[var(--ink)] text-[var(--ink)] text-sm font-medium rounded-sm hover:bg-[var(--surface)]"
+          className="hh-press inline-flex items-center justify-center min-h-[46px] px-6 border border-[var(--ink)] text-[var(--ink)] text-sm font-medium rounded-full hover:bg-[var(--surface)]"
         >
           Back to home
         </Link>

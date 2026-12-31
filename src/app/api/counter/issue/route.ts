@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
     margin: 4,
     width: 320,
     errorCorrectionLevel: "M",
-    color: { dark: "#16372B", light: "#FFFFFF" },
+    color: { dark: "#211B17", light: "#FFFFFF" },
   });
 
   return NextResponse.json(

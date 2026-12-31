@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Instrument_Serif } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import { brandConfig } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
@@ -7,21 +7,21 @@ import { SiteFooter } from "@/components/site-footer";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-sans-body",
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-instrument-serif",
-  weight: ["400"],
+  variable: "--font-display",
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
 });
 
 const siteDescription =
-  "Offer a return pass after a paid visit. Set a reward budget and track pass redemptions on quiet afternoons.";
+  "Give today’s guests a reason to come back when your café is quiet. You choose the reward and set the spending limit.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
       : "https://househour.vercel.app"
   ),
   title: {
-    default: `${brandConfig.name} — Turn quiet hours into return visits`,
+    default: `${brandConfig.name} — See you Wednesday`,
     template: `%s | ${brandConfig.name}`,
   },
   description: siteDescription,
@@ -42,14 +42,23 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: brandConfig.name,
-    title: `${brandConfig.name} — Turn quiet hours into return visits.`,
+    title: `${brandConfig.name} — See you Wednesday.`,
     description: siteDescription,
     url: "/",
+    images: [
+      {
+        url: "/images/hero-table-desktop.jpg",
+        width: 1280,
+        height: 720,
+        alt: "Late afternoon sunlight across a worn oak café table with an iced cold coffee",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
-    title: `${brandConfig.name} — Turn quiet hours into return visits`,
+    card: "summary_large_image",
+    title: `${brandConfig.name} — See you Wednesday.`,
     description: siteDescription,
+    images: ["/images/hero-table-desktop.jpg"],
   },
   robots: brandConfig.isPreview
     ? { index: false, follow: false }
@@ -57,9 +66,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#081F1C",
+  themeColor: "#1B1410",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -68,7 +78,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${instrumentSerif.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
@@ -76,7 +86,7 @@ export default function RootLayout({
         {brandConfig.isPreview && (
           <div
             role="note"
-            className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-xs font-medium px-4 py-1.5 text-center"
+            className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-xs font-medium px-4 py-1.5 text-center relative z-50"
           >
             Preview environment — isolated test data only.
           </div>

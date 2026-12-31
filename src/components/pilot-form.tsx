@@ -276,14 +276,16 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
           Proposed option <span className="text-[var(--accent)]">*</span>
         </legend>
         <div className="space-y-2">
-          {PILOT_PLAN_OPTIONS.map((option) => {
+          {[...PILOT_PLAN_OPTIONS]
+            .sort((a, b) => (a.value === parsePilotPlan(initialPlan) ? -1 : b.value === parsePilotPlan(initialPlan) ? 1 : 0))
+            .map((option) => {
             const selected = plan === option.value;
             return (
               <label
                 key={option.value}
-                className={`flex items-center gap-3 min-h-[48px] px-3.5 py-2.5 border rounded-sm cursor-pointer transition-colors ${
+                className={`flex items-center gap-3 min-h-[48px] px-4 py-2.5 border rounded-xl cursor-pointer transition-colors ${
                   selected
-                    ? "border-[var(--accent)] bg-[var(--accent-tint)]/65"
+                    ? "border-[var(--accent)] bg-[var(--accent-tint)]/75"
                     : "border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface)]"
                 }`}
               >
@@ -338,7 +340,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-[var(--accent)] text-[#FAF9F6] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="hh-press inline-flex items-center justify-center gap-2 min-h-[50px] px-7 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-full hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {pending ? "Saving request…" : errorMessage ? "Retry submission" : "Send pilot request"}

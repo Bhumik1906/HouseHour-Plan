@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { formatIstDate, formatWindowRangeIst } from "@/lib/schedule";
+import { BrandLogo } from "@/components/brand-logo";
 
 interface ClaimClientProps {
   token: string;
@@ -93,8 +94,9 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
   return (
     <div className="min-h-screen bg-[var(--bg)] px-5 py-10 flex items-center justify-center">
       <div className="w-full max-w-sm space-y-6">
-        <div className="text-center space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--clay)]">
+        <div className="text-center space-y-2">
+          <BrandLogo tone="dark" className="h-[17px] w-auto mx-auto" decorative />
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
             Return pass invitation
           </p>
           <h1 className="font-display text-3xl font-normal text-[var(--ink)]">
@@ -102,26 +104,29 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
           </h1>
         </div>
 
-        {/* Deep-jade perforated ticket preview */}
-        <div className="bg-[var(--hero-mid)] text-[var(--hero-cream)] rounded-3xl overflow-hidden border border-[var(--hero-rule)]">
-          <div className="p-6 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--gold)]">
+        {/* Warm printed ticket preview */}
+        <div className="hh-paper-card text-[var(--ink)] rounded-[24px] overflow-hidden border border-[#C9B99F] shadow-[0_20px_42px_-18px_rgba(33,27,23,0.28)]">
+          <div className="p-6 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               Valid on your next visit
             </p>
-            <h2 className="font-display text-3xl font-normal leading-tight text-[var(--hero-cream)]">
+            <h2 className="font-display text-3xl font-normal leading-tight text-[var(--ink)]">
               {props.rewardItem}
             </h2>
-            <p className="text-sm text-[var(--hero-muted)]">
-              with <strong className="text-[var(--hero-cream)]">{props.qualifyingPurchase}</strong>
+            <p className="text-sm text-[var(--ink-muted)]">
+              with <strong className="text-[var(--ink)]">{props.qualifyingPurchase}</strong>
             </p>
           </div>
 
-          <div className="border-t border-dashed border-[var(--gold)]/35 ticket-notch-left ticket-notch-right" />
+          <div
+            className="border-t border-dashed border-[#BFA98B] ticket-notch-left ticket-notch-right"
+            style={{ "--notch-bg": "var(--bg)" } as React.CSSProperties}
+          />
 
-          <div className="p-6 space-y-2 text-sm">
-            <p className="font-semibold tabular-nums text-[var(--hero-cream)]">{formatIstDate(props.returnDate)}</p>
-            <p className="text-xs text-[var(--hero-muted)] tabular-nums">
-              {formatWindowRangeIst(props.startTimeLocal, props.endTimeLocal)}
+          <div className="p-6 space-y-1 text-sm tabular-nums">
+            <p className="font-semibold text-[var(--ink)]">{formatIstDate(props.returnDate)}</p>
+            <p className="text-xs text-[var(--ink-muted)]">
+              {formatWindowRangeIst(props.startTimeLocal, props.endTimeLocal)} · IST
             </p>
           </div>
         </div>
@@ -129,7 +134,7 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
         {error && (
           <div
             role="alert"
-            className="border border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)] p-4 rounded-sm flex items-start gap-2.5 text-sm"
+            className="border border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-ink)] p-4 rounded-xl flex items-start gap-2.5 text-sm"
           >
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
@@ -137,7 +142,7 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
         )}
 
         {savedPassId ? (
-          <div className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--accent)]">
+          <div className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--jade)]">
             <CheckCircle2 className="h-5 w-5" />
             Opening your saved pass…
           </div>
@@ -146,7 +151,7 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
             type="button"
             disabled={saving}
             onClick={saveMyPass}
-            className="w-full min-h-[56px] bg-[var(--accent)] text-[var(--hero-cream)] text-base font-semibold rounded-full hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-2 disabled:opacity-60"
+            className="hh-press w-full min-h-[56px] bg-[var(--accent)] text-[var(--bg)] text-base font-semibold rounded-full hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? "Saving pass…" : "Save my pass"}

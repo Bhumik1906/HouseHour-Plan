@@ -155,33 +155,33 @@ export function getV2ChartBars(stage: V2DemoStage): V2ChartBar[] {
 
 export const V2_STAGE_LABELS: Record<V2DemoStage, { clock: string; summary: string; passStatus: string }> = {
   mon_before_save: {
-    clock: "Monday, 4 Jan 2027 · 4:15 pm IST",
-    summary: "Monday before saving — invitation displayed (₹0 reserved yet).",
+    clock: "Monday, 4:15 pm",
+    summary: "Monday before saving — invitation offered after payment.",
     passStatus: "Invitation ready",
   },
   mon_after_save: {
-    clock: "Monday, 4 Jan 2027 · 4:16 pm IST",
-    summary: "Monday immediately after saving — ₹20 moved from available to reserved.",
+    clock: "Monday, 4:16 pm",
+    summary: "Monday after saving — ₹20 set aside for Wednesday.",
     passStatus: "Opens Wednesday",
   },
   wed_open: {
-    clock: "Wednesday, 6 Jan 2027 · 2:40 pm IST",
-    summary: "Wednesday window open — 15 other existing passes were redeemed between Monday and Wednesday.",
+    clock: "Wednesday, 2:40 pm",
+    summary: "Wednesday window open — 15 earlier passes redeemed since Monday.",
     passStatus: "Valid now",
   },
   wed_scanned: {
-    clock: "Wednesday, 6 Jan 2027 · 2:41 pm IST",
-    summary: "Scan checked (read-only) — awaiting staff confirmation of paid order.",
-    passStatus: "Valid now · reviewing",
+    clock: "Wednesday, 2:40 pm",
+    summary: "Checking order — confirm two cold coffees before serving.",
+    passStatus: "Valid now · checking",
   },
   wed_redeemed: {
-    clock: "Wednesday, 6 Jan 2027 · 2:41 pm IST",
-    summary: "Confirmed sample redemption — ₹20 moved from reserved to spent once.",
+    clock: "Wednesday, 2:41 pm",
+    summary: "Served once — ₹20 moved from reserved to spent.",
     passStatus: "Used",
   },
   wed_expired: {
-    clock: "Wednesday, 6 Jan 2027 · 5:01 pm IST",
-    summary: "Sample pass expired unused — ₹20 returned to available. Other 14 reservations remain in later windows.",
+    clock: "Wednesday, 5:00 pm",
+    summary: "Window closed unused — ₹20 returned to available.",
     passStatus: "Expired",
   },
 };

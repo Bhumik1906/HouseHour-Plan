@@ -33,7 +33,7 @@ export function BudgetBar({
           Reward budget
         </p>
         <p className="text-xs text-[var(--ink-muted)] tabular-nums">
-          Cap {formatPaiseToINR(safeCap)}
+          Limit {formatPaiseToINR(safeCap)}
         </p>
       </div>
 
@@ -41,13 +41,13 @@ export function BudgetBar({
       <div
         role="img"
         aria-label={`Budget bar: ${formatPaiseToINR(spentPaise)} spent, ${formatPaiseToINR(reservedPaise)} reserved, ${formatPaiseToINR(availablePaise)} available out of ${formatPaiseToINR(safeCap)}`}
-        className="w-full h-3.5 rounded-sm bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex"
+        className="w-full h-3.5 rounded-full bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex"
       >
         {spentPct > 0 && (
           <div style={{ width: `${spentPct}%` }} className="bg-[var(--ink)] h-full" />
         )}
         {reservedPct > 0 && (
-          <div style={{ width: `${reservedPct}%` }} className="bg-[var(--clay)] h-full" />
+          <div style={{ width: `${reservedPct}%` }} className="bg-[var(--accent)] h-full" />
         )}
       </div>
 
@@ -55,24 +55,24 @@ export function BudgetBar({
       <dl className="grid grid-cols-3 gap-3 text-sm tabular-nums">
         <div>
           <dt className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-            <span aria-hidden="true" className="inline-block w-2 h-2 bg-[var(--ink)] rounded-[1px]" />
+            <span aria-hidden="true" className="inline-block w-2 h-2 bg-[var(--ink)] rounded-full" />
             Spent
           </dt>
           <dd className="font-semibold text-[var(--ink)] mt-0.5">{formatPaiseToINR(spentPaise)}</dd>
         </div>
         <div>
           <dt className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-            <span aria-hidden="true" className="inline-block w-2 h-2 bg-[var(--clay)] rounded-[1px]" />
+            <span aria-hidden="true" className="inline-block w-2 h-2 bg-[var(--accent)] rounded-full" />
             Reserved
           </dt>
-          <dd className="font-semibold text-[var(--ink)] mt-0.5">{formatPaiseToINR(reservedPaise)}</dd>
+          <dd className="font-semibold text-[var(--accent)] mt-0.5">{formatPaiseToINR(reservedPaise)}</dd>
         </div>
         <div>
           <dt className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
-            <span aria-hidden="true" className="inline-block w-2 h-2 bg-[var(--surface)] border border-[var(--border-strong)] rounded-[1px]" />
+            <span aria-hidden="true" className="inline-block w-2 h-2 bg-[var(--brass)]/60 border border-[var(--brass-deep)] rounded-full" />
             Available
           </dt>
-          <dd className="font-semibold text-[var(--accent)] mt-0.5">{formatPaiseToINR(availablePaise)}</dd>
+          <dd className="font-semibold text-[var(--jade)] mt-0.5">{formatPaiseToINR(availablePaise)}</dd>
         </div>
       </dl>
 

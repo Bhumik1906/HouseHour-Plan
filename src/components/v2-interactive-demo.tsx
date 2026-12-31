@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -26,9 +26,12 @@ import {
   switchDemoRole,
   type V2DemoCafeId,
   type V2DemoRole,
+  type V2DemoStage,
   type V2DemoState,
 } from "@/lib/v2-demo";
 import { BrandLogo } from "@/components/brand-logo";
+
+const DEMO_STORAGE_KEY = "hh_demo_state_v1";
 
 const ROLE_OPTIONS: readonly { id: V2DemoRole; label: string }[] = [
   { id: "owner", label: "Owner" },
@@ -36,12 +39,157 @@ const ROLE_OPTIONS: readonly { id: V2DemoRole; label: string }[] = [
   { id: "guest", label: "Guest" },
 ];
 
+function isDemoRole(value: string | null | undefined): value is V2DemoRole {
+  return value === "owner" || value === "staff" || value === "guest";
+}
+
+function isDemoStage(value: string | null | undefined): value is V2DemoStage {
+  return (
+    value === "mon_before_save" ||
+    value === "mon_after_save" ||
+    value === "wed_open" ||
+    value === "wed_scanned" ||
+    value === "wed_redeemed" ||
+    value === "wed_expired"
+  );
+}
+
+function isCafeId(value: string | null | undefined): value is V2DemoCafeId {
+  return value === "alkapuri_roast" || value === "racecourse_crumb";
+}
+
+function readStoredState(): V2DemoState | null {
+  try {
+    const raw = window.sessionStorage.getItem(DEMO_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<V2DemoState>;
+    if (!isCafeId(parsed.cafeId) || !isDemoRole(parsed.role) || !isDemoStage(parsed.stage)) {
+      return null;
+    }
+    return {
+      cafeId: parsed.cafeId,
+      role: parsed.role,
+      stage: parsed.stage,
+      duplicateScanAttempted: Boolean(parsed.duplicateScanAttempted),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredState(next: V2DemoState) {
+  try {
+    window.sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function syncViewQueryParam(role: V2DemoRole, includeHash = false) {
+  if (typeof window === "undefined") return;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", role);
+    if (includeHash && window.location.pathname === "/") {
+      url.hash = "interactive-demo";
+    }
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  } catch {
+    // ignore history errors
+  }
+}
+
 export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<V2DemoState>(() =>
     createInitialV2DemoState("alkapuri_roast")
   );
   const [outcomesOpen, setOutcomesOpen] = useState(false);
   const [jumpedFromMonday, setJumpedFromMonday] = useState(false);
+
+  const focusDemoPanel = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      panelRef.current?.focus({ preventScroll: true });
+    });
+  }, []);
+
+  // Hydrate role from URL query (?view=...) and scenario from sessionStorage once on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const urlView = params.get("view");
+    const stored = readStoredState();
+    const hasBareDemoHash = window.location.hash === "#interactive-demo" && !urlView;
+
+    if (stored || isDemoRole(urlView)) {
+      const base = stored ?? createInitialV2DemoState("alkapuri_roast");
+      const targetRole: V2DemoRole = isDemoRole(urlView)
+        ? urlView
+        : hasBareDemoHash
+          ? "owner"
+          : base.role;
+      const hydrated = switchDemoRole(base, targetRole);
+      queueMicrotask(() => {
+        setState(hydrated);
+        writeStoredState(hydrated);
+        if (isDemoRole(urlView) && window.location.hash === "#interactive-demo") {
+          focusDemoPanel();
+        }
+      });
+    }
+
+    const onDemoView = (event: Event) => {
+      const detail = (event as CustomEvent<{ role?: V2DemoRole }>).detail;
+      const nextRole = detail?.role && isDemoRole(detail.role) ? detail.role : "owner";
+      setState((prev) => {
+        const next = switchDemoRole(prev, nextRole);
+        writeStoredState(next);
+        return next;
+      });
+      syncViewQueryParam(nextRole, embedded);
+      focusDemoPanel();
+    };
+
+    const onHashOrPop = () => {
+      const p = new URLSearchParams(window.location.search);
+      const qView = p.get("view");
+      if (isDemoRole(qView)) {
+        setState((prev) => {
+          const next = switchDemoRole(prev, qView);
+          writeStoredState(next);
+          return next;
+        });
+      } else if (window.location.hash === "#interactive-demo") {
+        setState((prev) => {
+          const next = switchDemoRole(prev, "owner");
+          writeStoredState(next);
+          return next;
+        });
+      }
+    };
+
+    window.addEventListener("hh:demo-view", onDemoView);
+    window.addEventListener("popstate", onHashOrPop);
+    window.addEventListener("hashchange", onHashOrPop);
+    return () => {
+      window.removeEventListener("hh:demo-view", onDemoView);
+      window.removeEventListener("popstate", onHashOrPop);
+      window.removeEventListener("hashchange", onHashOrPop);
+    };
+  }, [embedded, focusDemoPanel]);
+
+  const updateState = useCallback(
+    (updater: (prev: V2DemoState) => V2DemoState, syncRole = false) => {
+      setState((prev) => {
+        const next = updater(prev);
+        writeStoredState(next);
+        if (syncRole) syncViewQueryParam(next.role, false);
+        return next;
+      });
+    },
+    []
+  );
 
   const cafe = getV2Cafe(state.cafeId);
   const ledger = V2_LEDGER_BY_STAGE[state.stage];
@@ -62,46 +210,74 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
 
   function handleCafeChange(cafeId: V2DemoCafeId) {
     setJumpedFromMonday(false);
-    setState(createInitialV2DemoState(cafeId));
+    updateState((prev) => ({
+      ...createInitialV2DemoState(cafeId),
+      role: prev.role,
+    }));
   }
 
   function handleReset() {
     setJumpedFromMonday(false);
-    setState(createInitialV2DemoState(state.cafeId));
+    updateState((prev) => ({
+      ...createInitialV2DemoState(prev.cafeId),
+      role: prev.role,
+    }));
+  }
+
+  function handleRoleSelect(role: V2DemoRole) {
+    updateState((prev) => switchDemoRole(prev, role), true);
   }
 
   return (
     <section
+      ref={sectionRef}
       id={embedded ? "interactive-demo" : undefined}
       className={
         embedded
-          ? "w-full py-[48px] sm:py-[64px] bg-[var(--bg)] border-b border-[var(--border)] scroll-mt-[12px]"
+          ? "w-full py-[48px] sm:py-[68px] bg-[var(--bg)] border-b border-[var(--border)] scroll-anchor"
           : "w-full"
       }
     >
       <div className={embedded ? "hh-container" : ""}>
-        {/* Compact single-row header: time, sample label & Owner / Staff / Guest switch */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-[16px] pb-[20px] border-b border-[var(--border)]">
+        {/* Compact header synced directly to the active scenario clock */}
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-[16px] pb-[20px] border-b border-[var(--border)]">
           <div className="space-y-[4px]">
             <div className="flex flex-wrap items-center gap-[10px]">
-              <h2 className="font-display text-[28px] sm:text-[34px] font-normal text-[var(--ink)] leading-tight">
-                Wednesday, 2:40 pm
+              <h2
+                data-testid="demo-clock-heading"
+                className="font-display text-[30px] sm:text-[38px] font-normal text-[var(--ink)] leading-tight tabular-nums"
+              >
+                {stageMeta.clock}
               </h2>
               <span className="inline-flex items-center px-[10px] py-[3px] rounded-full bg-[var(--surface)] border border-[var(--border-strong)] text-[12px] font-semibold text-[var(--ink)]">
-                Sample café · {cafe.cityArea}
+                Sample · {cafe.cityArea}
               </span>
             </div>
-            {state.role === "owner" && (
-              <p className="text-[15px] text-[var(--ink-muted)]">
-                The café set aside ₹1,200 for brownies. Here’s what’s left.
-              </p>
-            )}
+            <p className="text-[14px] sm:text-[15px] text-[var(--ink-muted)]">
+              {state.role === "owner"
+                ? `Sample return pass valid Wed 6 Jan, 2–5 pm IST. ${cafe.name} set aside ₹1,200 for mini brownies.`
+                : state.role === "guest"
+                  ? isRedeemed
+                    ? "One mini brownie served · Wed 6 Jan, 2:41 pm IST."
+                    : isExpired
+                      ? "This sample pass expired at 5:00 pm IST."
+                      : isMonBefore
+                        ? "Save this sample pass for next Wednesday."
+                        : "Show this sample pass at the counter between 2 and 5 pm IST."
+                  : isRedeemed
+                    ? "Order confirmed once — serve one mini brownie."
+                    : isExpired
+                      ? "Window ended at 5:00 pm IST — do not serve."
+                      : isMonBefore || isMonAfter
+                        ? "Offer after payment for next Wednesday."
+                        : "Check the qualifying order before serving."}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-[10px]">
             <div
               role="tablist"
-              aria-label="Choose perspective"
+              aria-label="Choose view"
               className="inline-flex p-[4px] rounded-full bg-[var(--surface)] border border-[var(--border)]"
             >
               {ROLE_OPTIONS.map((option) => {
@@ -112,10 +288,10 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                     type="button"
                     role="tab"
                     aria-selected={selected}
-                    onClick={() => setState((prev) => switchDemoRole(prev, option.id))}
-                    className={`min-h-[38px] px-[18px] sm:px-[22px] rounded-full text-[14px] font-semibold transition-colors whitespace-nowrap ${
+                    onClick={() => handleRoleSelect(option.id)}
+                    className={`hh-press min-h-[38px] px-[18px] sm:px-[22px] rounded-full text-[14px] font-semibold transition-colors whitespace-nowrap ${
                       selected
-                        ? "bg-[var(--ink)] text-[var(--hero-cream)]"
+                        ? "bg-[var(--ink)] text-[var(--bg)]"
                         : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >
@@ -129,7 +305,7 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
               type="button"
               onClick={() => setOutcomesOpen((v) => !v)}
               aria-expanded={outcomesOpen}
-              className="inline-flex items-center gap-[6px] min-h-[42px] px-[14px] rounded-full border border-[var(--border-strong)] text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface)] transition-colors"
+              className="hh-press inline-flex items-center gap-[6px] min-h-[42px] px-[14px] rounded-full border border-[var(--border-strong)] text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
               Try another outcome
@@ -137,7 +313,7 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
           </div>
         </div>
 
-        {/* Hidden disclosure for scenario switching, Monday start, and Reset */}
+        {/* Optional scenario controls tucked behind disclosure */}
         {outcomesOpen && (
           <div className="py-[16px] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-[12px] text-[13px]">
             <div className="flex flex-wrap items-center gap-[8px]">
@@ -145,16 +321,16 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                 type="button"
                 onClick={() => {
                   setJumpedFromMonday(false);
-                  setState((prev) => startFromMonday(prev));
+                  updateState((prev) => startFromMonday(prev));
                 }}
-                className="min-h-[38px] px-[14px] rounded-full border border-[var(--border-strong)] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
+                className="hh-press min-h-[38px] px-[14px] rounded-full border border-[var(--border-strong)] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
               >
                 Start from Monday
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-[6px] min-h-[38px] px-[14px] rounded-full border border-[var(--border-strong)] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
+                className="hh-press inline-flex items-center gap-[6px] min-h-[38px] px-[14px] rounded-full border border-[var(--border-strong)] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reset scenario
@@ -169,9 +345,9 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleCafeChange(c.id)}
-                    className={`min-h-[38px] px-[14px] rounded-full font-medium border transition-colors ${
+                    className={`hh-press min-h-[38px] px-[14px] rounded-full font-medium border transition-colors ${
                       active
-                        ? "bg-[var(--ink)] text-[var(--hero-cream)] border-[var(--ink)]"
+                        ? "bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]"
                         : "bg-[var(--bg)] text-[var(--ink)] border-[var(--border-strong)] hover:bg-[var(--surface)]"
                     }`}
                   >
@@ -183,32 +359,39 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
           </div>
         )}
 
-        {/* ROLE PANEL — strictly separated per role (zero shared ledger narration on Guest or Staff) */}
-        <div className="pt-[24px]">
+        {/* Active role panel */}
+        <div
+          ref={panelRef}
+          tabIndex={-1}
+          className="pt-[24px] focus:outline-none"
+        >
           {state.role === "owner" && (
             <div
               role="tabpanel"
               aria-label="Owner view"
-              className="relative overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface-raised)] p-[24px] sm:p-[32px]"
+              className="rounded-[22px] border border-[var(--border)] bg-[var(--surface-raised)] p-[22px] sm:p-[32px] shadow-[0_12px_36px_-24px_rgba(33,27,23,0.28)]"
             >
-              {/* Changed-state callout only when resolved or jumped */}
+              {/* Action delta callout — explains ONLY what changed */}
               {(isRedeemed || isExpired || isMonAfter || jumpedFromMonday) && (
-                <div className="mb-[20px] pb-[14px] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-[8px] text-[14px]">
+                <div
+                  role="status"
+                  className="mb-[20px] pb-[14px] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-[8px] text-[14px]"
+                >
                   <p className="text-[var(--ink)]">
-                    <strong className={isExpired ? "text-[var(--clay)]" : "text-[var(--accent)]"}>
+                    <strong className={isExpired ? "text-[var(--accent)]" : "text-[var(--jade)]"}>
                       {isRedeemed
-                        ? "Changed: ₹20 moved from reserved to spent."
+                        ? "₹20 moved from reserved to spent."
                         : isExpired
-                          ? "Changed: ₹20 released back to available."
+                          ? "₹20 returned to available."
                           : isMonAfter
-                            ? "Changed: ₹20 reserved on save."
-                            : "Time jumped: 15 earlier passes were redeemed between Monday and Wednesday."}
+                            ? "₹20 reserved when the guest saved the pass."
+                            : "15 earlier passes were redeemed between Monday and Wednesday."}
                     </strong>{" "}
                     <span className="text-[var(--ink-muted)]">
                       {isRedeemed
-                        ? "Available funds stayed ₹100 because that ₹20 was already reserved."
+                        ? "Available stayed ₹100 because that brownie was already reserved."
                         : isExpired
-                          ? "The other 14 reservations stay reserved for later windows."
+                          ? "Unused passes close automatically at 5:00 pm IST."
                           : ""}
                     </span>
                   </p>
@@ -223,46 +406,31 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
               )}
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-[28px] lg:gap-[32px] items-start">
-                {/* Left 7 cols: Prominent figure + chart */}
+                {/* Left 7 cols: Redeemed headline + weekly bar chart (no duplicate money row!) */}
                 <div className="lg:col-span-7 space-y-[20px]">
-                  <div className="flex flex-wrap items-baseline gap-x-[16px] gap-y-[4px]">
+                  <div className="space-y-[4px]">
                     <p
-                      className={`font-display text-[48px] sm:text-[60px] leading-none font-normal tabular-nums ${
-                        isRedeemed ? "text-[var(--accent)]" : "text-[var(--ink)]"
+                      className={`font-display text-[46px] sm:text-[62px] leading-none font-normal tabular-nums ${
+                        isRedeemed ? "text-[var(--jade)]" : "text-[var(--ink)]"
                       }`}
                     >
                       {ledger.redeemed} passes redeemed
                     </p>
-                  </div>
-
-                  <div className="text-[15px] sm:text-[16px] tabular-nums flex flex-wrap items-center gap-x-[10px] gap-y-[4px] text-[var(--ink-muted)]">
-                    <span className={isRedeemed ? "font-semibold text-[var(--accent)]" : ""}>
-                      {formatPaiseToINR(ledger.spentPaise)} spent
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span
-                      className={
-                        isRedeemed || isExpired || isMonAfter
-                          ? "font-semibold text-[var(--clay)]"
-                          : ""
-                      }
-                    >
-                      {formatPaiseToINR(ledger.reservedPaise)} reserved
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className={isExpired ? "font-semibold text-[var(--accent)]" : ""}>
-                      {formatPaiseToINR(ledger.availablePaise)} available
-                    </span>
+                    <p className="text-[14px] text-[var(--ink-muted)] tabular-nums">
+                      {isMonBefore || isMonAfter
+                        ? "Through 30 Dec · Wed 6 Jan opens at 2:00 pm IST"
+                        : "Last four Wednesdays · Alkapuri Roast House (sample)"}
+                    </p>
                   </div>
 
                   {/* Accessible bar chart */}
                   <div
-                    className="grid grid-cols-4 gap-[12px] sm:gap-[20px] items-end h-[156px] pt-[16px] border-t border-[var(--border)]"
-                    aria-label="Redemptions by Wednesday"
+                    className="grid grid-cols-4 gap-[12px] sm:gap-[20px] items-end h-[176px] pt-[20px] border-t border-[var(--border)]"
+                    aria-label="Passes redeemed by Wednesday"
                   >
                     {bars.map((bar) => {
                       const heightPct =
-                        bar.count === 0 ? 3 : Math.max(16, (bar.count / maxBar) * 100);
+                        bar.count === 0 ? 4 : Math.max(16, (bar.count / maxBar) * 100);
                       const isLatest = bar.label === "6 Jan";
                       return (
                         <div
@@ -272,12 +440,12 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                           <span className="text-[14px] font-semibold tabular-nums text-[var(--ink)]">
                             {bar.count}
                           </span>
-                          <div className="w-full max-w-[64px] flex-1 flex items-end">
+                          <div className="w-full max-w-[68px] flex-1 flex items-end">
                             <div
                               className={`w-full rounded-t-[6px] transition-all duration-300 ${
                                 isLatest
                                   ? isExpired
-                                    ? "bg-[var(--clay)]"
+                                    ? "bg-[var(--brass)]"
                                     : "bg-[var(--accent)]"
                                   : "bg-[var(--surface)] border border-[var(--border-strong)]"
                               }`}
@@ -292,8 +460,9 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                     })}
                   </div>
 
-                  <table className="sr-only left-0 top-0">
-                    <caption>Redemptions recorded by Wednesday</caption>
+                  {/* Screen-reader table equivalent */}
+                  <table className="sr-only">
+                    <caption>Passes redeemed by Wednesday</caption>
                     <thead>
                       <tr>
                         <th>Date</th>
@@ -311,15 +480,15 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                   </table>
                 </div>
 
-                {/* Right 5 cols: Segmented budget bar + single primary action */}
+                {/* Right 5 cols: Single authoritative home for spent, reserved, and available */}
                 <div className="lg:col-span-5 lg:border-l lg:border-[var(--border)] lg:pl-[32px] space-y-[20px]">
-                  <div className="space-y-[10px]">
+                  <div className="space-y-[12px]">
                     <div className="flex items-baseline justify-between gap-[12px]">
                       <span className="text-[14px] font-semibold text-[var(--ink)]">
-                        {cafe.name} budget
+                        {cafe.name}
                       </span>
                       <span className="text-[20px] font-semibold tabular-nums text-[var(--ink)]">
-                        {formatPaiseToINR(ledger.capPaise)} cap
+                        {formatPaiseToINR(ledger.capPaise)} limit
                       </span>
                     </div>
 
@@ -333,40 +502,61 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                         style={{ width: `${spentPct}%` }}
                       />
                       <div
-                        className="h-full bg-[var(--clay)] transition-all duration-300"
+                        className="h-full bg-[var(--accent)] transition-all duration-300"
                         style={{ width: `${reservedPct}%` }}
                       />
                       <div
-                        className="h-full bg-[var(--surface)] transition-all duration-300"
+                        className="h-full bg-[var(--brass)]/35 transition-all duration-300"
                         style={{ width: `${availablePct}%` }}
                       />
                     </div>
 
-                    <dl className="divide-y divide-[var(--border)] text-[14px] tabular-nums">
+                    <dl className="divide-y divide-[var(--border)] text-[15px] tabular-nums">
                       <div className="py-[10px] flex justify-between">
                         <dt className="flex items-center gap-[8px] text-[var(--ink-muted)]">
-                          <span className="w-[9px] h-[9px] rounded-full bg-[var(--ink)]" />
+                          <span className="w-[10px] h-[10px] rounded-full bg-[var(--ink)]" aria-hidden="true" />
                           Spent
                         </dt>
-                        <dd className={isRedeemed ? "font-bold text-[var(--accent)]" : "font-semibold text-[var(--ink)]"}>
+                        <dd
+                          data-testid="owner-spent"
+                          className={
+                            isRedeemed
+                              ? "font-bold text-[var(--jade)]"
+                              : "font-semibold text-[var(--ink)]"
+                          }
+                        >
                           {formatPaiseToINR(ledger.spentPaise)}
                         </dd>
                       </div>
                       <div className="py-[10px] flex justify-between">
                         <dt className="flex items-center gap-[8px] text-[var(--ink-muted)]">
-                          <span className="w-[9px] h-[9px] rounded-full bg-[var(--clay)]" />
+                          <span className="w-[10px] h-[10px] rounded-full bg-[var(--accent)]" aria-hidden="true" />
                           Reserved
                         </dt>
-                        <dd className={isRedeemed || isExpired || isMonAfter ? "font-bold text-[var(--clay)]" : "font-semibold text-[var(--ink)]"}>
+                        <dd
+                          data-testid="owner-reserved"
+                          className={
+                            isRedeemed || isExpired || isMonAfter
+                              ? "font-bold text-[var(--accent)]"
+                              : "font-semibold text-[var(--ink)]"
+                          }
+                        >
                           {formatPaiseToINR(ledger.reservedPaise)}
                         </dd>
                       </div>
                       <div className="py-[10px] flex justify-between">
                         <dt className="flex items-center gap-[8px] text-[var(--ink-muted)]">
-                          <span className="w-[9px] h-[9px] rounded-full bg-[var(--surface)] border border-[var(--border-strong)]" />
+                          <span className="w-[10px] h-[10px] rounded-full bg-[var(--brass)]/55 border border-[var(--brass-deep)]" aria-hidden="true" />
                           Available
                         </dt>
-                        <dd className={isExpired ? "font-bold text-[var(--accent)]" : "font-semibold text-[var(--ink)]"}>
+                        <dd
+                          data-testid="owner-available"
+                          className={
+                            isExpired
+                              ? "font-bold text-[var(--jade)]"
+                              : "font-semibold text-[var(--ink)]"
+                          }
+                        >
                           {formatPaiseToINR(ledger.availablePaise)}
                         </dd>
                       </div>
@@ -383,8 +573,8 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
 
                   <button
                     type="button"
-                    onClick={() => setState((prev) => switchDemoRole(prev, "staff"))}
-                    className="w-full inline-flex items-center justify-center gap-[8px] min-h-[50px] px-[20px] rounded-full bg-[var(--accent)] text-[var(--hero-cream)] text-[15px] font-semibold hover:bg-[var(--accent-hover)] transition-colors"
+                    onClick={() => handleRoleSelect("staff")}
+                    className="hh-press w-full inline-flex items-center justify-center gap-[8px] min-h-[52px] px-[20px] rounded-full bg-[var(--accent)] text-[var(--bg)] text-[15px] font-semibold hover:bg-[var(--accent-hover)]"
                   >
                     Try a return at the counter
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -400,18 +590,19 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
               aria-label="Guest view"
               className="flex flex-col items-center gap-[20px]"
             >
-              {/* Deep-jade perforated guest ticket — ZERO owner finances, ZERO owner links inside */}
-              <article className="w-full max-w-[380px] rounded-[24px] overflow-hidden bg-[var(--hero-mid)] text-[var(--hero-cream)] border border-[var(--hero-rule)] shadow-sm">
+              {/* Warm printed return pass — ZERO owner finances, ZERO owner links inside */}
+              <article className="relative w-full max-w-[388px] rounded-[24px] overflow-hidden hh-paper-card text-[var(--ink)] border border-[#C9B99F] shadow-[0_22px_44px_-18px_rgba(33,27,23,0.34)]">
+                {/* Brass cup-ring accent */}
                 <div className="p-[24px] sm:p-[28px] space-y-[16px]">
                   <div className="flex items-center justify-between gap-[12px]">
-                    <BrandLogo tone="light" className="h-[16px] w-auto opacity-90" />
+                    <BrandLogo tone="dark" className="h-[15px] w-auto opacity-90" decorative />
                     <span
                       className={`text-[12px] font-semibold px-[10px] py-[4px] rounded-full ${
                         isRedeemed
-                          ? "bg-[var(--gold-cta)] text-[var(--hero-deep)]"
+                          ? "bg-[var(--ink)] text-[var(--bg)]"
                           : isExpired
-                            ? "bg-[var(--warn-bg)] text-[var(--warn-ink)]"
-                            : "bg-white/15 text-[var(--hero-cream)]"
+                            ? "bg-[var(--warn-bg)] text-[var(--warn-ink)] border border-[var(--warn-border)]"
+                            : "bg-[var(--jade-soft)] text-[var(--jade)]"
                       }`}
                     >
                       {stageMeta.passStatus}
@@ -419,50 +610,60 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                   </div>
 
                   <div>
-                    <p className="text-[13px] text-[var(--hero-muted)]">{cafe.name}</p>
-                    <h3 className="font-display text-[30px] font-normal leading-tight mt-[4px] text-[var(--hero-cream)]">
+                    <p className="text-[13px] font-medium text-[var(--accent)]">{cafe.name}</p>
+                    <h3 className="font-display text-[32px] font-normal leading-[1.08] mt-[4px] text-[var(--ink)]">
                       {cafe.rewardItem}
                     </h3>
-                    <p className="text-[15px] text-[var(--hero-muted)] mt-[4px]">
-                      Buy two cold coffees in one order.
+                    <p className="text-[15px] text-[var(--ink-muted)] mt-[4px]">
+                      Buy two cold coffees on one bill.
                     </p>
                   </div>
                 </div>
 
-                <div className="border-t border-dashed border-[var(--gold)]/35 ticket-notch-left ticket-notch-right" />
+                {/* Perforation divider with incomplete cup-ring notches */}
+                <div
+                  className="border-t border-dashed border-[#BFA98B] ticket-notch-left ticket-notch-right"
+                  style={{ "--notch-bg": "var(--bg)" } as React.CSSProperties}
+                />
 
                 <div className="p-[24px] sm:p-[28px] space-y-[16px]">
                   <div className="space-y-[2px] text-[14px] tabular-nums">
-                    <p className="font-semibold text-[var(--hero-cream)]">{cafe.wednesdayDate}</p>
-                    <p className="text-[var(--hero-muted)]">From 2 pm · Use before 5 pm IST</p>
+                    <p className="font-semibold text-[var(--ink)]">{cafe.wednesdayDate}</p>
+                    <p className="text-[var(--ink-muted)]">Valid 2:00 pm – 5:00 pm IST</p>
                   </div>
 
-                  {/* Used or Expired REPLACES the code completely with a receipt/notice */}
+                  {/* Used or Expired COMPLETELY removes any usable code from the DOM */}
                   {isRedeemed ? (
-                    <div className="rounded-[12px] bg-[var(--hero-deep)] border border-[var(--gold)]/35 p-[16px] text-center space-y-[4px]">
-                      <CheckCircle2 className="h-6 w-6 text-[var(--gold)] mx-auto" aria-hidden="true" />
-                      <p className="text-[14px] font-semibold text-[var(--hero-cream)]">
+                    <div className="relative rounded-[14px] bg-[#EFE8DA] border border-[#C9B99F] p-[18px] text-center space-y-[4px]">
+                      <span
+                        aria-hidden="true"
+                        className="hh-stamp absolute -top-[10px] right-[12px] px-[10px] py-[2px] border-2 border-[var(--accent)] text-[var(--accent)] text-[11px] font-bold uppercase tracking-[0.14em] rounded-[4px] bg-[#FAF5EA]"
+                      >
+                        Used
+                      </span>
+                      <CheckCircle2 className="h-6 w-6 text-[var(--jade)] mx-auto" aria-hidden="true" />
+                      <p className="text-[15px] font-semibold text-[var(--ink)]">
                         Used receipt
                       </p>
-                      <p className="text-[12px] text-[var(--hero-muted)]">
+                      <p className="text-[13px] text-[var(--ink-muted)]">
                         One mini brownie served · Wed 6 Jan, 2:41 pm IST
                       </p>
                     </div>
                   ) : isExpired ? (
-                    <div className="rounded-[12px] bg-[var(--hero-deep)] border border-[var(--warn-border)]/50 p-[16px] text-center space-y-[4px]">
-                      <p className="text-[14px] font-semibold text-[var(--gold)]">
+                    <div className="rounded-[14px] bg-[#EFE8DA] border border-[var(--warn-border)] p-[18px] text-center space-y-[4px]">
+                      <p className="text-[15px] font-semibold text-[var(--warn-ink)]">
                         Window closed
                       </p>
-                      <p className="text-[12px] text-[var(--hero-muted)]">
-                        This pass expired unused at 5:00 pm IST and can no longer be redeemed.
+                      <p className="text-[13px] text-[var(--ink-muted)]">
+                        This pass expired at 5:00 pm IST and can no longer be used.
                       </p>
                     </div>
                   ) : (
-                    <div className="rounded-[12px] bg-white p-[16px] text-center space-y-[6px]">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                        Sample code · Demo only
+                    <div className="rounded-[14px] bg-white border border-[#D8CDBC] p-[16px] text-center space-y-[6px]">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                        Sample pass · Demo only
                       </p>
-                      <p className="font-mono text-[20px] font-bold tracking-[0.18em] text-[var(--ink)]">
+                      <p className="font-mono text-[22px] font-bold tracking-[0.16em] text-[var(--ink)]">
                         {cafe.sampleCode}
                       </p>
                     </div>
@@ -470,13 +671,13 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                 </div>
               </article>
 
-              {/* Demo navigation sits OUTSIDE the simulated guest device */}
+              {/* Demo actions sit clearly OUTSIDE the guest ticket */}
               <div className="flex flex-wrap items-center justify-center gap-[10px]">
                 {isMonBefore && (
                   <button
                     type="button"
-                    onClick={() => setState((prev) => saveSamplePass(prev))}
-                    className="min-h-[46px] px-[22px] rounded-full bg-[var(--accent)] text-[var(--hero-cream)] text-[14px] font-semibold hover:bg-[var(--accent-hover)]"
+                    onClick={() => updateState((prev) => saveSamplePass(prev))}
+                    className="hh-press min-h-[46px] px-[22px] rounded-full bg-[var(--accent)] text-[var(--bg)] text-[14px] font-semibold hover:bg-[var(--accent-hover)]"
                   >
                     Save my pass
                   </button>
@@ -486,20 +687,20 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                     type="button"
                     onClick={() => {
                       setJumpedFromMonday(true);
-                      setState((prev) => skipToWednesday(prev));
+                      updateState((prev) => skipToWednesday(prev));
                     }}
-                    className="min-h-[46px] px-[22px] rounded-full border border-[var(--ink)] text-[var(--ink)] text-[14px] font-semibold hover:bg-[var(--surface)]"
+                    className="hh-press min-h-[46px] px-[22px] rounded-full border border-[var(--ink)] text-[var(--ink)] text-[14px] font-semibold hover:bg-[var(--surface)]"
                   >
-                    Save &amp; skip to Wednesday
+                    Skip to Wednesday
                   </button>
                 )}
                 {(isRedeemed || isExpired) && (
                   <button
                     type="button"
-                    onClick={() => setState((prev) => switchDemoRole(prev, "owner"))}
-                    className="min-h-[46px] px-[22px] rounded-full bg-[var(--ink)] text-[var(--hero-cream)] text-[14px] font-semibold hover:bg-[var(--accent)]"
+                    onClick={() => handleRoleSelect("owner")}
+                    className="hh-press min-h-[46px] px-[22px] rounded-full bg-[var(--ink)] text-[var(--bg)] text-[14px] font-semibold hover:bg-[var(--accent)]"
                   >
-                    See what changed (demo)
+                    See owner summary
                   </button>
                 )}
               </div>
@@ -512,13 +713,13 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
               aria-label="Staff view"
               className="max-w-[440px] mx-auto space-y-[16px]"
             >
-              {/* Clean counter surface — ZERO owner financials, ZERO owner narration */}
-              <div className="p-[24px] sm:p-[28px] rounded-[20px] border border-[var(--border)] bg-[var(--surface-raised)] space-y-[20px]">
-                <div className="space-y-[4px]">
-                  <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              {/* Clean one-handed counter surface — ZERO owner financials */}
+              <div className="p-[24px] sm:p-[28px] rounded-[22px] border border-[var(--border)] bg-[var(--surface-raised)] space-y-[20px]">
+                <div className="space-y-[6px]">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
                     Counter · {cafe.name}
                   </p>
-                  <h3 className="font-display text-[28px] font-normal text-[var(--ink)] leading-tight">
+                  <h3 className="font-display text-[30px] font-normal text-[var(--ink)] leading-tight">
                     {isRedeemed
                       ? "Serve one mini brownie."
                       : isExpired
@@ -529,13 +730,13 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                             ? "Valid next Wednesday"
                             : "Check a return pass"}
                   </h3>
-                  <p className="text-[14px] text-[var(--ink-muted)]">
+                  <p className="text-[14px] text-[var(--ink-muted)] leading-relaxed">
                     {isMonBefore || isMonAfter
                       ? "“Back on Wednesday? Show this with two cold coffees and the brownie’s on us.”"
                       : isRedeemed
-                        ? "Confirmed once. Ready for the next guest."
+                        ? "Done for this guest. Ready for the next order."
                         : isExpired
-                          ? "Closed at 5:00 pm IST."
+                          ? "The Wednesday 2–5 pm window ended at 5:00 pm IST."
                           : "Buy two cold coffees · get one mini brownie."}
                   </p>
                 </div>
@@ -548,7 +749,7 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                     <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       {isExpired
-                        ? "Expired pass rejected — do not redeem."
+                        ? "Expired pass — cannot be served."
                         : "Already used — this pass cannot be served twice."}
                     </span>
                   </div>
@@ -560,9 +761,9 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                       type="button"
                       onClick={() => {
                         setJumpedFromMonday(true);
-                        setState((prev) => skipToWednesday(prev));
+                        updateState((prev) => skipToWednesday(prev));
                       }}
-                      className="w-full min-h-[56px] px-[24px] rounded-full bg-[var(--accent)] text-[var(--hero-cream)] text-[15px] font-semibold hover:bg-[var(--accent-hover)]"
+                      className="hh-press w-full min-h-[56px] px-[24px] rounded-full bg-[var(--accent)] text-[var(--bg)] text-[15px] font-semibold hover:bg-[var(--accent-hover)]"
                     >
                       Skip to Wednesday
                     </button>
@@ -571,8 +772,8 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                   {isOpen && (
                     <button
                       type="button"
-                      onClick={() => setState((prev) => scanSamplePass(prev))}
-                      className="w-full min-h-[56px] px-[24px] rounded-full bg-[var(--accent)] text-[var(--hero-cream)] text-[15px] font-semibold hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-[8px]"
+                      onClick={() => updateState((prev) => scanSamplePass(prev))}
+                      className="hh-press w-full min-h-[56px] px-[24px] rounded-full bg-[var(--accent)] text-[var(--bg)] text-[15px] font-semibold hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-[8px]"
                     >
                       <ScanLine className="h-5 w-5" aria-hidden="true" />
                       Scan return pass
@@ -582,8 +783,8 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                   {isScanned && (
                     <button
                       type="button"
-                      onClick={() => setState((prev) => confirmSampleRedemption(prev))}
-                      className="w-full min-h-[56px] px-[24px] rounded-full bg-[var(--accent)] text-[var(--hero-cream)] text-[15px] font-semibold hover:bg-[var(--accent-hover)]"
+                      onClick={() => updateState((prev) => confirmSampleRedemption(prev))}
+                      className="hh-press w-full min-h-[56px] px-[24px] rounded-full bg-[var(--jade)] text-[#F6F1E7] text-[15px] font-semibold hover:bg-[#1B382D]"
                     >
                       Confirm &amp; serve brownie
                     </button>
@@ -592,8 +793,8 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                   {(isOpen || isScanned) && (
                     <button
                       type="button"
-                      onClick={() => setState((prev) => expireSamplePass(prev))}
-                      className="w-full min-h-[48px] px-[20px] rounded-full border border-[var(--border-strong)] text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
+                      onClick={() => updateState((prev) => expireSamplePass(prev))}
+                      className="hh-press w-full min-h-[48px] px-[20px] rounded-full border border-[var(--border-strong)] text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
                     >
                       Expire sample pass instead
                     </button>
@@ -602,8 +803,8 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                   {(isRedeemed || isExpired) && (
                     <button
                       type="button"
-                      onClick={() => setState((prev) => scanSamplePass(prev))}
-                      className="w-full min-h-[48px] px-[20px] rounded-full border border-[var(--border-strong)] text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
+                      onClick={() => updateState((prev) => scanSamplePass(prev))}
+                      className="hh-press w-full min-h-[48px] px-[20px] rounded-full border border-[var(--border-strong)] text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
                     >
                       Try scanning again
                     </button>
@@ -615,10 +816,10 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                 <div className="flex justify-center">
                   <button
                     type="button"
-                    onClick={() => setState((prev) => switchDemoRole(prev, "owner"))}
-                    className="inline-flex items-center gap-[6px] min-h-[44px] px-[20px] rounded-full bg-[var(--ink)] text-[var(--hero-cream)] text-[14px] font-semibold hover:bg-[var(--accent)]"
+                    onClick={() => handleRoleSelect("owner")}
+                    className="hh-press inline-flex items-center gap-[6px] min-h-[44px] px-[20px] rounded-full bg-[var(--ink)] text-[var(--bg)] text-[14px] font-semibold hover:bg-[var(--accent)]"
                   >
-                    See what changed (demo)
+                    See owner summary
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>

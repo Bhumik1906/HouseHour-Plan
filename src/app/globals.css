@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Premium V2 8px spacing system */
+  /* 8-point spacing scale with 4px optical exceptions */
   --sp-0: 0px;
   --sp-4: 4px;
   --sp-8: 8px;
@@ -16,40 +16,53 @@
   --sp-96: 96px;
   --sp-120: 120px;
 
-  /* Hero 60-30-10 forest field, jade depth & champagne accents */
-  --hero-deep: #081f1c;
-  --hero-mid: #0e302a;
-  --hero-jade: #375d4e;
-  --hero-cream: #fbf8ef;
-  --hero-muted: #c2cfc9;
-  --gold: #eed5a0;
-  --gold-cta: #f3daaa;
-  --gold-cta-hover: #f9e7c2;
-  --hero-rule: rgba(238, 213, 160, 0.2);
+  /* 60-30-10 See You Wednesday system: Paper / Espresso / Burnt Orange & Brass */
+  --bg: #f6f1e7;
+  --surface: #ece4d5;
+  --surface-soft: #f1ebdf;
+  --surface-raised: #fcf9f2;
+  --border: #d8cdbc;
+  --border-strong: #b2a18c;
 
-  /* Product / Ivory body 60-30-10 */
-  --bg: #f7f5ef;
-  --surface: #e9f0e5;
-  --surface-soft: #f0eee6;
-  --surface-raised: #fffefa;
-  --border: #cbd4cb;
-  --border-strong: #87998d;
-  --ink: #102e28;
-  --ink-muted: #465d54;
-  --accent: #184937;
-  --accent-hover: #103527;
-  --accent-tint: #e9f0e5;
-  --clay: #9e4b26;
-  --warn-bg: #f6ebe3;
-  --warn-border: #d7a68f;
-  --warn-ink: #7d3618;
-  --danger-bg: #f7e9e6;
-  --danger-border: #d1968b;
-  --danger-ink: #7a261a;
-  --ok-bg: #e7f0e6;
-  --ok-ink: #154734;
+  --ink: #211b17;
+  --ink-muted: #5b4e44;
 
-  /* Motion tokens */
+  --espresso: #1b1410;
+  --espresso-mid: #281f19;
+  --hero-deep: #1b1410;
+  --hero-mid: #281f19;
+  --hero-cream: #f6f1e7;
+  --hero-muted: #d9cebe;
+  --hero-rule: rgba(213, 171, 103, 0.28);
+
+  --accent: #a63e20;
+  --accent-hover: #8a3117;
+  --accent-bright: #e0653c;
+  --accent-tint: #f4e5dc;
+  --clay: #a63e20;
+
+  --brass: #d5ab67;
+  --brass-deep: #9d722f;
+  --gold: #d5ab67;
+  --gold-cta: #d5ab67;
+  --gold-cta-hover: #e2be80;
+
+  /* Subtle pass detail only */
+  --jade: #24473a;
+  --jade-soft: #e6ece8;
+
+  /* Semantic feedback */
+  --warn-bg: #f6e7de;
+  --warn-border: #d49d85;
+  --warn-ink: #822e15;
+  --danger-bg: #f7e6e2;
+  --danger-border: #d19185;
+  --danger-ink: #802116;
+  --ok-bg: #e6eee7;
+  --ok-ink: #1d4433;
+
+  /* Motion */
+  --ease-press: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-v2: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -63,9 +76,10 @@
   --color-accent-tint: var(--accent-tint);
   --color-border: var(--border);
   --color-clay: var(--clay);
+  --color-brass: var(--brass);
   --color-gold: var(--gold);
-  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans-body), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html {
@@ -77,18 +91,19 @@ html {
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-sans-body), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .font-display {
-  font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
 }
 
 .hh-container {
-  width: min(87.5%, 1232px);
+  width: min(90%, 1280px);
   margin-inline: auto;
 }
 
@@ -99,29 +114,30 @@ body {
 }
 
 .type-hero {
-  font-size: clamp(44px, 13.25vw, 70px);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-size: clamp(46px, 13.8vw, 66px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
 }
 
 @media (min-width: 768px) {
   .type-hero {
-    font-size: clamp(65px, 7.25vw, 103px);
-    line-height: 0.99;
-    letter-spacing: -0.022em;
+    font-size: clamp(72px, 7.6vw, 120px);
+    line-height: 0.94;
+    letter-spacing: -0.028em;
   }
 }
 
 .type-section {
-  font-size: clamp(37px, 7vw, 54px);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  font-size: clamp(32px, 7.5vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
 }
 
 @media (min-width: 768px) {
   .type-section {
-    font-size: clamp(44px, 5vw, 73px);
-    line-height: 1.05;
+    font-size: clamp(44px, 5vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.022em;
   }
 }
 
@@ -129,49 +145,182 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Consistent accessible focus ring */
+/* Tactile button press feedback */
+.hh-press {
+  transition: transform 140ms var(--ease-press), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.hh-press:active {
+  transform: scale(0.985) translateY(1px);
+}
+
+/* Restrained editorial underline link */
+.hh-link-underline {
+  position: relative;
+  text-decoration: none;
+}
+.hh-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0.7;
+  transition: transform 220ms var(--ease-press), opacity 180ms ease;
+}
+.hh-link-underline:hover::after,
+.hh-link-underline:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* One restrained glass surface with high-contrast opaque fallback */
+.hh-glass-dark {
+  background-color: rgba(27, 20, 16, 0.88);
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .hh-glass-dark {
+    background-color: rgba(27, 20, 16, 0.56);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(12px) saturate(120%);
+  }
+}
+
+/* Paper tactile texture for the return pass */
+.hh-paper-card {
+  background-color: #faf5ea;
+  background-image:
+    radial-gradient(rgba(33, 27, 23, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(166, 62, 32, 0.025) 1px, transparent 0),
+    linear-gradient(155deg, rgba(255, 253, 248, 0.9) 0%, rgba(242, 233, 217, 0.95) 100%);
+  background-size: 18px 18px, 27px 27px, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0;
+}
+
+/* Incomplete cup-ring punched notch motif on the return pass edge */
+.pass-punch-edge {
+  position: relative;
+}
+.pass-punch-edge::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  background: var(--punch-bg, rgba(27, 20, 16, 0.65));
+  box-shadow: inset -1px 0 0 rgba(33, 27, 23, 0.14);
+}
+
+/* Perforation cutout notches for ticket dividers */
+.ticket-notch-left,
+.ticket-notch-right {
+  position: relative;
+}
+.ticket-notch-left::before,
+.ticket-notch-right::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--notch-bg, var(--bg));
+  transform: translateY(-50%);
+}
+.ticket-notch-left::before {
+  left: -10px;
+}
+.ticket-notch-right::after {
+  right: -10px;
+}
+
+/* Physical stamp animation on confirmation */
+@keyframes hh-stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.45);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
+.hh-stamp {
+  animation: hh-stamp-in 260ms var(--ease-press) both;
+}
+
+/* Opening intro animations (GPU-composited SVG/CSS only, zero JS blocking) */
+@keyframes hh-ring-trace {
+  0% { stroke-dashoffset: 314; opacity: 0.7; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes hh-hand-sweep {
+  0% { transform: rotate(60deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: rotate(150deg); opacity: 1; }
+}
+
+@keyframes hh-sector-glow {
+  0% { opacity: 0; }
+  100% { opacity: 0.95; }
+}
+
+@keyframes hh-light-sweep {
+  0% { transform: translateX(-110%) rotate(-18deg); opacity: 0; }
+  35% { opacity: 0.65; }
+  100% { transform: translateX(130%) rotate(-18deg); opacity: 0; }
+}
+
+@keyframes hh-pass-slide {
+  0% { transform: translate3d(-24px, -18px, 0) rotate(-3deg); opacity: 0.72; }
+  100% { transform: translate3d(0, 0, 0) rotate(var(--pass-rest-rot, -2.5deg)); opacity: 1; }
+}
+
+.hh-intro-ring {
+  stroke-dasharray: 314;
+  stroke-dashoffset: 314;
+  animation: hh-ring-trace 260ms var(--ease-press) forwards;
+}
+
+.hh-intro-hand {
+  transform-origin: 60px 60px;
+  transform: rotate(60deg);
+  animation: hh-hand-sweep 300ms 180ms var(--ease-press) forwards;
+}
+
+.hh-intro-sector {
+  opacity: 0;
+  animation: hh-sector-glow 240ms 240ms ease forwards;
+}
+
+.hh-intro-light-beam {
+  animation: hh-light-sweep 520ms 460ms var(--ease-press) forwards;
+}
+
+.hh-pass-entering {
+  animation: hh-pass-slide 340ms 480ms var(--ease-press) both;
+}
+
+/* Global accessible focus ring */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--gold);
-}
-
-/* Ambient float & steam keyframes (disabled cleanly when paused / reduced motion) */
-@keyframes hh-cup-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes hh-steam-rise {
-  0% { transform: translateY(8px) scaleX(0.92); opacity: 0; }
-  30% { opacity: 0.34; }
-  75% { opacity: 0.14; }
-  100% { transform: translateY(-28px) scaleX(1.12); opacity: 0; }
-}
-
-@keyframes hh-marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.hh-float {
-  animation: hh-cup-float 8s ease-in-out infinite;
-}
-
-.hh-steam-line {
-  animation: hh-steam-rise 6.5s ease-in-out infinite;
-}
-
-.hh-marquee-track {
-  animation: hh-marquee 28s linear infinite;
-}
-
-.hh-marquee-wrap:hover .hh-marquee-track,
-.hh-marquee-wrap:focus-within .hh-marquee-track {
-  animation-play-state: paused;
+  outline-color: var(--brass);
 }
 
 /* Global user motion pause */
@@ -200,37 +349,20 @@ html[data-motion="paused"] *::after {
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: var(--gold-cta);
-  color: var(--hero-deep);
+  background: var(--brass);
+  color: var(--espresso);
   padding: 12px 20px;
   font-weight: 600;
   text-decoration: none;
+  border-radius: 0 0 8px 0;
 }
 
 .skip-link:focus {
-  left: 12px;
-  top: 12px;
+  left: 0;
+  top: 0;
 }
 
-/* Perforation cutout notches for the deep-jade guest ticket */
-.ticket-notch-left,
-.ticket-notch-right {
-  position: relative;
-}
-.ticket-notch-left::before,
-.ticket-notch-right::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  border-radius: 9999px;
-  background: var(--bg);
-  transform: translateY(-50%);
-}
-.ticket-notch-left::before {
-  left: -10px;
-}
-.ticket-notch-right::after {
-  right: -10px;
+/* Prevent sticky header overlap with anchor targets */
+.scroll-anchor {
+  scroll-margin-top: 84px;
 }

@@ -138,7 +138,7 @@ export function SignInForm({ configured, nextPath, initialError }: SignInFormPro
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-6 bg-[var(--accent)] text-[#FAF9F6] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
+        className="hh-press inline-flex w-full items-center justify-center gap-2 min-h-[50px] px-6 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-full hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {pending ? "Signing in…" : "Sign in"}
