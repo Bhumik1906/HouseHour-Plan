@@ -347,10 +347,10 @@ export function CounterConsole({ outletName }: { outletName: string }) {
               type="button"
               disabled={issuing}
               onClick={issuePass}
-              className="w-full min-h-[88px] p-5 bg-[var(--accent)] text-[var(--bg)] rounded-sm flex items-center justify-between text-left hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-60"
+              className="w-full min-h-[88px] p-5 bg-[var(--accent)] text-[var(--hero-cream)] rounded-2xl flex items-center justify-between text-left hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-60"
             >
               <div>
-                <p className="font-display text-2xl font-normal">Issue pass</p>
+                <p className="font-display text-2xl font-normal">Issue a pass</p>
                 <p className="text-xs opacity-90 mt-1">
                   Only after confirming payment in your billing system
                 </p>
@@ -369,12 +369,12 @@ export function CounterConsole({ outletName }: { outletName: string }) {
                 setRedeemState({ kind: "idle" });
                 setLookup(null);
               }}
-              className="w-full min-h-[88px] p-5 border border-[var(--ink)] bg-[var(--surface-raised)] text-[var(--ink)] rounded-sm flex items-center justify-between text-left hover:bg-[var(--surface)] transition-colors"
+              className="w-full min-h-[88px] p-5 border border-[var(--ink)] bg-[var(--surface-raised)] text-[var(--ink)] rounded-2xl flex items-center justify-between text-left hover:bg-[var(--surface)] transition-colors"
             >
               <div>
-                <p className="font-display text-2xl font-normal">Scan return pass</p>
+                <p className="font-display text-2xl font-normal">Check a return pass</p>
                 <p className="text-xs text-[var(--ink-muted)] mt-1">
-                  Check camera QR or enter the guest’s manual code
+                  Scan camera QR or enter the guest’s manual code
                 </p>
               </div>
               <ScanLine className="h-7 w-7 shrink-0 text-[var(--accent)]" aria-hidden="true" />
@@ -478,18 +478,17 @@ export function CounterConsole({ outletName }: { outletName: string }) {
               >
                 <CheckCircle2 className="h-10 w-10 text-[var(--accent)] mx-auto" aria-hidden="true" />
                 <h2 className="font-display text-2xl text-[var(--ink)]">
-                  Redemption confirmed
+                  Redeemed · Serve {redeemState.rewardItem}
                 </h2>
                 <p className="text-sm text-[var(--ink)]">
-                  Serve <strong>{redeemState.rewardItem}</strong> (qualifying order:{" "}
-                  {redeemState.qualifyingPurchase}).
+                  Qualifying order confirmed: <strong>{redeemState.qualifyingPurchase}</strong>.
                 </p>
                 <button
                   type="button"
                   onClick={backToCounter}
-                  className="inline-flex w-full items-center justify-center min-h-[48px] px-5 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm mt-2"
+                  className="inline-flex w-full items-center justify-center min-h-[56px] px-5 bg-[var(--accent)] text-[var(--hero-cream)] text-sm font-semibold rounded-full mt-2"
                 >
-                  Done — return to counter
+                  Next customer
                 </button>
               </div>
             )}
@@ -628,7 +627,7 @@ export function CounterConsole({ outletName }: { outletName: string }) {
                       type="button"
                       disabled={redeeming}
                       onClick={confirmRedemption}
-                      className="flex-1 min-h-[48px] bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+                      className="flex-1 min-h-[56px] bg-[var(--accent)] text-[var(--hero-cream)] text-sm font-semibold rounded-full hover:bg-[var(--accent-hover)]"
                     >
                       Confirm redemption
                     </button>

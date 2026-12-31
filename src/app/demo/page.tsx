@@ -1,29 +1,16 @@
 import type { Metadata } from "next";
-import { WednesdayDemo } from "@/components/wednesday-demo";
+import { V2InteractiveDemo } from "@/components/v2-interactive-demo";
 
 export const metadata: Metadata = {
-  title: "Wednesday Demo (Simulated)",
+  title: "Interactive Demo (Fictional)",
   description:
-    "Interactive five-step HouseHour Wednesday return offer simulation using fictional cafés and fixed January 2027 dates.",
+    "Explore one HouseHour return pass from the owner, guest, and staff perspective using isolated fictional cafés.",
 };
 
 export default function DemoPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 sm:py-14">
-      <div className="max-w-2xl mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
-          Interactive walkthrough · No sign-in required
-        </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink)]">
-          The Wednesday demo
-        </h1>
-        <p className="mt-2.5 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
-          Switch between two fictional Vadodara cafés, shift perspectives, advance the simulated
-          clock and inspect how a ₹1,200 cap stays safe.
-        </p>
-      </div>
-
-      <WednesdayDemo />
+    <div className="hh-container py-[48px] sm:py-[64px]">
+      <V2InteractiveDemo />
     </div>
   );
 }

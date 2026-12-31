@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { DM_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { brandConfig } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
@@ -12,16 +12,16 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-fraunces",
-  weight: ["400", "500", "600"],
+  variable: "--font-instrument-serif",
+  weight: ["400"],
   style: ["normal", "italic"],
   display: "swap",
 });
 
 const siteDescription =
-  "Give guests a reason to return on Wednesday. HouseHour edits your café’s Reels and runs a return offer for your quiet hours within your reward budget.";
+  "Offer a return pass after a paid visit. Set a reward budget and track pass redemptions on quiet afternoons.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
       : "https://househour.vercel.app"
   ),
   title: {
-    default: `${brandConfig.name} — Turn quiet cafe hours into repeat visits`,
+    default: `${brandConfig.name} — Turn quiet hours into return visits`,
     template: `%s | ${brandConfig.name}`,
   },
   description: siteDescription,
@@ -42,13 +42,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: brandConfig.name,
-    title: `${brandConfig.name} — Give guests a reason to return on Wednesday.`,
+    title: `${brandConfig.name} — Turn quiet hours into return visits.`,
     description: siteDescription,
     url: "/",
   },
   twitter: {
     card: "summary",
-    title: `${brandConfig.name} — Turn quiet cafe hours into repeat visits`,
+    title: `${brandConfig.name} — Turn quiet hours into return visits`,
     description: siteDescription,
   },
   robots: brandConfig.isPreview
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF9F3",
+  themeColor: "#081F1C",
   width: "device-width",
   initialScale: 1,
 };
@@ -68,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${instrumentSerif.variable}`}>
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
@@ -78,7 +78,7 @@ export default function RootLayout({
             role="note"
             className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-xs font-medium px-4 py-1.5 text-center"
           >
-            Preview environment ({brandConfig.releaseVersion}) — use isolated fictional data when testing.
+            Preview environment — isolated test data only.
           </div>
         )}
         <SiteHeader />

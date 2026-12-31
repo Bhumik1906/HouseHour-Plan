@@ -16,61 +16,58 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="w-full border-t border-[var(--border)] bg-[var(--surface-soft)] mt-20">
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-6 py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
-          <div>
-            <BrandLogo className="h-[22px] w-auto mb-3" />
-            <p className="text-[var(--ink-muted)] leading-relaxed max-w-xs">
-              Built for independent cafés in {brandConfig.city}. Release{" "}
-              <span className="tabular-nums font-semibold text-[var(--ink)]">
-                {brandConfig.releaseVersion}
-              </span>
-              .
+    <footer className="on-dark w-full bg-[var(--hero-deep)] text-[var(--hero-cream)] border-t border-[var(--hero-rule)]">
+      <div className="hh-container py-[56px] sm:py-[64px]">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-[32px] text-[14px]">
+          <div className="sm:col-span-5 space-y-[16px]">
+            <BrandLogo tone="light" className="h-[22px] w-auto" />
+            <p className="text-[var(--hero-muted)] leading-relaxed max-w-xs">
+              Return passes and reward budget control for independent cafés in{" "}
+              {brandConfig.city}.
             </p>
           </div>
 
-          <div>
-            <p className="font-semibold text-[var(--ink)] mb-3">Explore</p>
-            <ul className="space-y-2 text-[var(--ink-muted)]">
+          <div className="sm:col-span-3 space-y-[12px]">
+            <p className="font-semibold text-[var(--hero-cream)]">Product</p>
+            <ul className="space-y-[10px] text-[var(--hero-muted)]">
               <li>
-                <Link href="/#how-it-works" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                <Link href="/#interactive-demo" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
+                  Interactive demo
+                </Link>
+              </li>
+              <li>
+                <Link href="/#how-it-works" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
                   How it works
                 </Link>
               </li>
               <li>
-                <Link href="/#studio" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
-                  Studio storyboard
-                </Link>
-              </li>
-              <li>
-                <Link href="/#pricing" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                <Link href="/#pricing" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/demo" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
-                  Wednesday demo (simulated)
+                <Link href="/#faq" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
+                  FAQ
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div>
-            <p className="font-semibold text-[var(--ink)] mb-3">Workspace</p>
-            <ul className="space-y-2 text-[var(--ink-muted)]">
+          <div className="sm:col-span-4 space-y-[12px]">
+            <p className="font-semibold text-[var(--hero-cream)]">Workspace</p>
+            <ul className="space-y-[10px] text-[var(--hero-muted)]">
               <li>
-                <Link href="/pilot" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                <Link href="/pilot" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
                   Request a pilot
                 </Link>
               </li>
               <li>
-                <Link href="/sign-in" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                <Link href="/sign-in" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
                   Owner &amp; staff sign-in
                 </Link>
               </li>
               <li>
-                <Link href="/app" className="hover:text-[var(--ink)] underline-offset-4 hover:underline">
+                <Link href="/app" className="hover:text-[var(--hero-cream)] underline-offset-4 hover:underline">
                   Outlet overview
                 </Link>
               </li>
@@ -78,11 +75,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--ink-muted)]">
+        <div className="mt-[48px] pt-[24px] border-t border-[var(--hero-rule)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px] text-[13px] text-[var(--hero-muted)]">
           <p>
-            Public demo uses fictional data only. Authenticated accounts never contain simulated metrics.
+            Public demo uses fictional data only. Signed-in accounts never display simulated figures.
           </p>
-          <p className="whitespace-nowrap">No live billing · Proposed fees per 30 days</p>
+          <p className="whitespace-nowrap">
+            © {brandConfig.name} · Rewards funded separately
+          </p>
         </div>
       </div>
     </footer>

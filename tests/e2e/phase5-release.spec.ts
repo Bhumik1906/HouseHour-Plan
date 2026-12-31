@@ -23,10 +23,10 @@ test("Public SEO routes (robots.txt, sitemap.xml, 404, canonical)", async ({ pag
   await expect(page.getByText(/couldn’t find that page/i)).toBeVisible();
 });
 
-test("Extended responsive widths (320, 360, 390, 430, 768, 1024, 1440, 1920) have zero horizontal overflow", async ({
+test("Extended responsive widths (320 to 1920 including 835/836/1280) have zero horizontal overflow", async ({
   page,
 }) => {
-  const widths = [320, 360, 390, 430, 768, 1024, 1440, 1920];
+  const widths = [320, 360, 390, 430, 768, 835, 836, 1024, 1280, 1440, 1920];
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto("/");

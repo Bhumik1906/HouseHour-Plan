@@ -154,23 +154,27 @@ export function parsePilotPlan(value: string | null | undefined): PilotPlanChoic
 
 export const PRICING_FAQS = [
   {
-    q: "Who films the footage?",
-    a: "Your café shoots short phone clips during normal service using our simple shot list. HouseHour edits those clips into four vertical Reels — we do not send a film crew or take over your camera roll.",
-  },
-  {
-    q: "Who posts the Reels?",
-    a: "You approve the final edits and publish them from your own Instagram account. HouseHour never asks for your Instagram password and does not auto-post.",
-  },
-  {
     q: "How much effort does this take for counter staff?",
-    a: "After a guest pays, staff show a return code so the guest can save the pass. When the guest returns in the agreed window, staff confirm the qualifying purchase before handing over the reward. No phone numbers or guest accounts are collected.",
+    a: "After a guest pays in your billing system, staff tap Issue pass and show a short-lived code. When the guest returns in the agreed window, staff scan the pass once and confirm the qualifying purchase. Zero phone numbers or guest accounts are collected.",
   },
   {
-    q: "Who pays for the free brownie or reward?",
-    a: "The café funds rewards separately at your real unit cost, capped at the budget you set before launch. Pass use is always free for guests. Any future messaging expense would be disclosed before activation.",
+    q: "Do guests have to download an app or sign up?",
+    a: "No. Guests save their return pass straight in their mobile browser. There is no app download, login, OTP, or marketing opt-in required to save or use a pass.",
   },
   {
-    q: "What does the Wednesday demo actually measure?",
-    a: "Nothing live. It is a clearly labelled simulation using fictional cafés and fixed January 2027 dates so you can walk through the flow before deciding. A recorded redemption in the planned software does not prove an extra sale or identify a unique customer.",
+    q: "Who pays for the brownie or reward?",
+    a: "The café funds rewards separately at your actual unit cost, strictly capped at the budget you approve before launch. Saving and using a pass is always free for guests. Any future messaging expense would be disclosed before activation.",
+  },
+  {
+    q: "Can a pass be redeemed twice or overspend the cap?",
+    a: "No. Each saved pass reserves its reward amount against the approved cap inside one atomic check. Once redeemed or expired, it cannot be used again and the same reward is never deducted twice.",
+  },
+  {
+    q: "What does the interactive demo measure?",
+    a: "Nothing live. It uses fictional cafés and fixed January 2027 dates strictly in your browser so you can inspect the owner, guest, and staff views. A recorded redemption in live reporting never proves a brand-new customer or extra bill on its own.",
+  },
+  {
+    q: "What if we also want help editing promotional videos?",
+    a: "Optional video editing is available by enquiry under Studio (₹2,500) or paired with Automate as Campaign Partner (₹3,999). Your café owns the footage and posts from your own account, and you may renew either service independently.",
   },
 ] as const;

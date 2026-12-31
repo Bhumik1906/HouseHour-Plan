@@ -1,25 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  /* Phase 3 visual language: warm paper, printed menu serif, crisp till green */
-  --bg: #faf9f3;
-  --surface: #e5ecdd;
-  --surface-soft: #f2f3ea;
-  --surface-raised: #ffffff;
-  --border: #c6d0c6;
-  --border-strong: #8ea092;
-  --ink: #16372b;
-  --ink-muted: #4b6158;
+  /* Premium V2 8px spacing system */
+  --sp-0: 0px;
+  --sp-4: 4px;
+  --sp-8: 8px;
+  --sp-16: 16px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-40: 40px;
+  --sp-48: 48px;
+  --sp-56: 56px;
+  --sp-64: 64px;
+  --sp-80: 80px;
+  --sp-96: 96px;
+  --sp-120: 120px;
+
+  /* Hero 60-30-10 forest field, jade depth & champagne accents */
+  --hero-deep: #081f1c;
+  --hero-mid: #0e302a;
+  --hero-jade: #375d4e;
+  --hero-cream: #fbf8ef;
+  --hero-muted: #c2cfc9;
+  --gold: #eed5a0;
+  --gold-cta: #f3daaa;
+  --gold-cta-hover: #f9e7c2;
+  --hero-rule: rgba(238, 213, 160, 0.2);
+
+  /* Product / Ivory body 60-30-10 */
+  --bg: #f7f5ef;
+  --surface: #e9f0e5;
+  --surface-soft: #f0eee6;
+  --surface-raised: #fffefa;
+  --border: #cbd4cb;
+  --border-strong: #87998d;
+  --ink: #102e28;
+  --ink-muted: #465d54;
   --accent: #184937;
   --accent-hover: #103527;
-  --accent-tint: #e5ecdd;
-  --clay: #a24e29;
+  --accent-tint: #e9f0e5;
+  --clay: #9e4b26;
   --warn-bg: #f6ebe3;
   --warn-border: #d7a68f;
   --warn-ink: #7d3618;
   --danger-bg: #f7e9e6;
   --danger-border: #d1968b;
   --danger-ink: #7a261a;
+  --ok-bg: #e7f0e6;
+  --ok-ink: #154734;
+
+  /* Motion tokens */
+  --ease-v2: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -32,7 +63,8 @@
   --color-accent-tint: var(--accent-tint);
   --color-border: var(--border);
   --color-clay: var(--clay);
-  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --color-gold: var(--gold);
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -52,18 +84,102 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
-  font-variation-settings: "opsz" 72, "SOFT" 50;
+  font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+}
+
+.hh-container {
+  width: min(87.5%, 1232px);
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .hh-container {
+    width: calc(100% - 32px);
+  }
+}
+
+.type-hero {
+  font-size: clamp(44px, 13.25vw, 70px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .type-hero {
+    font-size: clamp(65px, 7.25vw, 103px);
+    line-height: 0.99;
+    letter-spacing: -0.022em;
+  }
+}
+
+.type-section {
+  font-size: clamp(37px, 7vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 768px) {
+  .type-section {
+    font-size: clamp(44px, 5vw, 73px);
+    line-height: 1.05;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Consistent accessible focus ring across all controls */
+/* Consistent accessible focus ring */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* Ambient float & steam keyframes (disabled cleanly when paused / reduced motion) */
+@keyframes hh-cup-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes hh-steam-rise {
+  0% { transform: translateY(8px) scaleX(0.92); opacity: 0; }
+  30% { opacity: 0.34; }
+  75% { opacity: 0.14; }
+  100% { transform: translateY(-28px) scaleX(1.12); opacity: 0; }
+}
+
+@keyframes hh-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.hh-float {
+  animation: hh-cup-float 8s ease-in-out infinite;
+}
+
+.hh-steam-line {
+  animation: hh-steam-rise 6.5s ease-in-out infinite;
+}
+
+.hh-marquee-track {
+  animation: hh-marquee 28s linear infinite;
+}
+
+.hh-marquee-wrap:hover .hh-marquee-track,
+.hh-marquee-wrap:focus-within .hh-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Global user motion pause */
+html[data-motion="paused"] *,
+html[data-motion="paused"] *::before,
+html[data-motion="paused"] *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -84,19 +200,19 @@ body {
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: var(--accent);
-  color: var(--bg);
-  padding: 0.75rem 1.25rem;
+  background: var(--gold-cta);
+  color: var(--hero-deep);
+  padding: 12px 20px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .skip-link:focus {
-  left: 0.75rem;
-  top: 0.75rem;
+  left: 12px;
+  top: 12px;
 }
 
-/* Perforation cutout notches for the deep-green guest ticket */
+/* Perforation cutout notches for the deep-jade guest ticket */
 .ticket-notch-left,
 .ticket-notch-right {
   position: relative;

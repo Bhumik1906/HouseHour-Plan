@@ -102,25 +102,25 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
           </h1>
         </div>
 
-        {/* Deep-green ticket preview */}
-        <div className="bg-[var(--ink)] text-[var(--bg)] rounded-2xl overflow-hidden border border-[var(--ink)]">
+        {/* Deep-jade perforated ticket preview */}
+        <div className="bg-[var(--hero-mid)] text-[var(--hero-cream)] rounded-3xl overflow-hidden border border-[var(--hero-rule)]">
           <div className="p-6 space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--surface)]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--gold)]">
               Valid on your next visit
             </p>
-            <h2 className="font-display text-3xl font-normal leading-tight">
+            <h2 className="font-display text-3xl font-normal leading-tight text-[var(--hero-cream)]">
               {props.rewardItem}
             </h2>
-            <p className="text-sm text-[var(--surface)]">
-              with <strong>{props.qualifyingPurchase}</strong>
+            <p className="text-sm text-[var(--hero-muted)]">
+              with <strong className="text-[var(--hero-cream)]">{props.qualifyingPurchase}</strong>
             </p>
           </div>
 
-          <div className="border-t border-dashed border-[var(--surface)]/40 ticket-notch-left ticket-notch-right" />
+          <div className="border-t border-dashed border-[var(--gold)]/35 ticket-notch-left ticket-notch-right" />
 
           <div className="p-6 space-y-2 text-sm">
-            <p className="font-semibold tabular-nums">{formatIstDate(props.returnDate)}</p>
-            <p className="text-xs text-[var(--surface)] tabular-nums">
+            <p className="font-semibold tabular-nums text-[var(--hero-cream)]">{formatIstDate(props.returnDate)}</p>
+            <p className="text-xs text-[var(--hero-muted)] tabular-nums">
               {formatWindowRangeIst(props.startTimeLocal, props.endTimeLocal)}
             </p>
           </div>
@@ -146,7 +146,7 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
             type="button"
             disabled={saving}
             onClick={saveMyPass}
-            className="w-full min-h-[54px] bg-[var(--accent)] text-[var(--bg)] text-base font-semibold rounded-sm hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full min-h-[56px] bg-[var(--accent)] text-[var(--hero-cream)] text-base font-semibold rounded-full hover:bg-[var(--accent-hover)] inline-flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? "Saving pass…" : "Save my pass"}

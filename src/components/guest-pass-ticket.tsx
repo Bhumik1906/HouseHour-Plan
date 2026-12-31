@@ -121,18 +121,18 @@ export function GuestPassTicket({ passId }: { passId: string }) {
   return (
     <div className="min-h-screen bg-[var(--bg)] px-5 py-10 flex items-center justify-center">
       <div className="w-full max-w-sm space-y-6">
-        {/* Deep-green café ticket */}
-        <article className="bg-[var(--ink)] text-[var(--bg)] rounded-2xl overflow-hidden border border-[var(--ink)]">
+        {/* Deep-jade perforated guest ticket */}
+        <article className="bg-[var(--hero-mid)] text-[var(--hero-cream)] rounded-3xl overflow-hidden border border-[var(--hero-rule)] shadow-sm">
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-[var(--surface)]">{p.cafeName}</p>
+              <p className="text-sm font-medium text-[var(--gold)]">{p.cafeName}</p>
               <span
-                className={`text-xs font-semibold px-2.5 py-1 rounded-sm ${
+                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                   statusCode === "valid_now"
-                    ? "bg-[var(--surface)] text-[var(--ink)]"
+                    ? "bg-[var(--gold-cta)] text-[var(--hero-deep)]"
                     : statusCode === "used" || statusCode === "expired"
                       ? "bg-[var(--warn-bg)] text-[var(--warn-ink)]"
-                      : "bg-white/10 text-[var(--bg)]"
+                      : "bg-white/15 text-[var(--hero-cream)]"
                 }`}
               >
                 {statusLabel}
@@ -140,26 +140,26 @@ export function GuestPassTicket({ passId }: { passId: string }) {
             </div>
 
             <div>
-              <h1 className="font-display text-3xl font-normal leading-tight">{p.rewardItem}</h1>
-              <p className="text-sm text-[var(--surface)] mt-1">
-                with <strong>{p.qualifyingPurchase}</strong>
+              <h1 className="font-display text-3xl font-normal leading-tight text-[var(--hero-cream)]">{p.rewardItem}</h1>
+              <p className="text-sm text-[var(--hero-muted)] mt-1">
+                with <strong className="text-[var(--hero-cream)]">{p.qualifyingPurchase}</strong>
               </p>
             </div>
           </div>
 
           {/* Perforation divider */}
-          <div className="border-t border-dashed border-[var(--surface)]/40 ticket-notch-left ticket-notch-right" />
+          <div className="border-t border-dashed border-[var(--gold)]/35 ticket-notch-left ticket-notch-right" />
 
           <div className="p-6 space-y-5">
             <div className="space-y-1 text-sm tabular-nums">
-              <p className="font-semibold">{formatIstDate(p.returnDate)}</p>
-              <p className="text-xs text-[var(--surface)]">
+              <p className="font-semibold text-[var(--hero-cream)]">{formatIstDate(p.returnDate)}</p>
+              <p className="text-xs text-[var(--hero-muted)]">
                 {formatWindowRangeIst(p.startTimeLocal, p.endTimeLocal)}
               </p>
             </div>
 
             {showQr ? (
-              <div className="bg-white rounded-sm p-5 text-center space-y-3">
+              <div className="bg-white rounded-xl p-5 text-center space-y-3">
                 {qrUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -185,7 +185,7 @@ export function GuestPassTicket({ passId }: { passId: string }) {
               <button
                 type="button"
                 onClick={toggleQr}
-                className="w-full min-h-[50px] bg-[var(--bg)] text-[var(--ink)] text-sm font-semibold rounded-sm hover:bg-[var(--surface)] inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[52px] bg-[var(--gold-cta)] text-[var(--hero-deep)] text-sm font-semibold rounded-full hover:bg-[var(--gold-cta-hover)] inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <QrCode className="h-4 w-4" aria-hidden="true" />
                 Show my QR code
