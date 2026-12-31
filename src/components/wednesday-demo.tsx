@@ -359,7 +359,7 @@ export function WednesdayDemo() {
                 <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
                   Visual cue card shown after billing on{" "}
                   <span className="tabular-nums">{cafe.issueDateLabel}</span>. No camera
-                  permission, live QR token, or scanner endpoint is used in Phase 1.
+                  permission, live QR token, or scanner endpoint is used in this demo.
                 </p>
               </div>
             </div>
@@ -550,7 +550,7 @@ export function WednesdayDemo() {
 
             <p className="text-xs text-[var(--ink-muted)]">
               No camera permission, live QR scanner or live redemption endpoint is invoked in
-              Phase 1.
+              this fictional demo.
             </p>
           </div>
         )}
@@ -626,7 +626,7 @@ export function WednesdayDemo() {
               <p className="border-l-2 border-[var(--border-strong)] pl-3.5 text-xs sm:text-sm">
                 <strong>Honest measurement note:</strong> One recorded redemption does not
                 establish an extra sale or identify a unique customer. The fixture numbers shown
-                here are static examples for Phase 1 review.
+                here are static examples for demonstration only.
               </p>
             </div>
 

@@ -14,8 +14,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
-      disallow: ["/app", "/api", "/auth"],
+      allow: ["/", "/pilot"],
+      disallow: ["/app", "/api", "/auth", "/claim", "/pass", "/demo", "/sign-in"],
     },
+    sitemap: "https://househour.vercel.app/sitemap.xml",
   };
 }

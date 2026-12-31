@@ -1,98 +1,61 @@
-# HouseHour — Phase 1 (`v0.1.0`)
+# HouseHour — `v1.0.0`
 
-Validate the offer and establish authenticated outlet access for independent cafés in Vadodara.
+Turn quiet café hours into repeat visits with edited Reels, single-use return passes, capped reward budgets, and honest weekly owner reports.
 
-> **Scope notice:** This release implements **Phase 1 only**. Public offer pages, the private pilot enquiry store, and authenticated owner/staff outlet setup are real. The five-step Wednesday demo and reporting view are explicitly labelled client-side simulations. No billing, live campaigns, QR scanning, reward ledgers, or messaging integrations are enabled.
+- **Public site:** `https://househour.vercel.app` (verify live receipt for current deployment status)
+- **Repository:** `https://github.com/Bhumik1906/HouseHour-Plan` (renamed from `ReVisit-Plan`, immutable ID `1518005490`)
+- **Primary business timezone:** `Asia/Kolkata` (IST, UTC+05:30)
 
-## Repository identifiers
+## Routes
 
-- GitHub repository: `https://github.com/Bhumik1906/HouseHour-Plan` (renamed from `ReVisit-Plan`; GitHub redirects `Bhumik1906/ReVisit-Plan` here).
-- Phase 1 branch: `phase-1-foundation`
-- Release tag: `v0.1.0` (annotated, applied only after deployed preview verification)
-- Public brand name: **HouseHour** (configurable via `NEXT_PUBLIC_BRAND_NAME`)
-
-## Architecture & routes
-
-| Route | Status | Purpose |
+| Route | Access | Purpose |
 |-------|--------|---------|
-| `/` | Live | Offer overview, Wednesday example, hairline diagram, role clarity, availability ledger |
-| `/#pricing` | Live | Proposed per-outlet 30-day prices (`Automate ₹1,499`, `Studio ₹2,500`, `Campaign Partner ₹3,999`), FAQs |
-| `/demo` | **Simulation** | Five-step fictional Wednesday walkthrough (2 cafés, perspectives, simulated clock, budget lifecycle) |
-| `/pilot` | Live | Validated pilot enquiry form backed by restricted `public.pilot_enquiries` store |
-| `/sign-in` | Live | Real Supabase Auth sign-in (`email + password`), no hard-coded credentials |
-| `/auth/callback` | Live | PKCE code exchange handler with safe same-origin redirect validation |
-| `/app` | Live | Protected owner outlet setup/settings or read-only staff counter walkthrough |
-| `/app/outlets/[id]` | Live | RLS-scoped outlet detail page (returns 404 for non-members) |
+| `/` | Public | Offer overview, split storefront hero, 3 steps, 4-frame Studio storyboard, pricing, FAQs |
+| `/demo` | Public (simulated) | Fictional 5-step Wednesday demo (2 cafés, isolated state, zero live mutations) |
+| `/pilot` | Public | Validated pilot enquiry form backed by restricted `pilot_enquiries` |
+| `/sign-in` | Public | Managed Supabase Auth sign-in (`email + password`) |
+| `/app` | Auth (Owner/Staff) | Owner overview (offer + labelled Budget Bar + report summary) / Staff counter entry |
+| `/app/offer` | Auth (Owner only) | 3-decision offer editor, IST scheduler, integer-paise break-even, approvals, pause/resume |
+| `/app/brief` | Auth (Owner only) | Non-financial copyable/printable Four-Reel editor brief |
+| `/app/counter` | Auth (Owner/Staff) | Mobile-first Counter Desk (90s single-use issue QR, rear-camera scan, manual fallback) |
+| `/app/reports` | Auth (Owner only) | Reconciled weekly reports, 30-day economics, aggregate bill comparison, revision history |
+| `/claim/[token]` | Capability URL | Explicit guest confirmation (*Save my pass*; GET never reserves money) |
+| `/pass/[id]` | Browser-stored | Perforated deep-green guest return pass ticket + `.ics` calendar reminder |
 
-## Environment variables (names only — never commit values)
+## Environment Variables (names only — never commit values)
 
-Copy `.env.example` to `.env.local` for local development and set **Preview-only** values in Vercel:
-
-- `NEXT_PUBLIC_APP_ENV` (`local` | `test` | `preview`)
-- `NEXT_PUBLIC_SITE_URL` (optional in Preview; defaults to request origin)
+- `NEXT_PUBLIC_APP_ENV` (`local` | `test` | `preview` | `production`)
+- `NEXT_PUBLIC_SITE_URL` (`https://househour.vercel.app` in production)
 - `NEXT_PUBLIC_BRAND_NAME` (defaults to `HouseHour`)
-- `NEXT_PUBLIC_SUPABASE_URL` (isolated Supabase project URL)
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (public anon key — RLS enforced)
-- `SUPABASE_SERVICE_ROLE_KEY` (**server-only** privileged key for `pilot_enquiries` writes and private CLI scripts)
-- `PROVISION_OWNER_A_EMAIL` / `PROVISION_OWNER_A_PASSWORD`
-- `PROVISION_STAFF_A_EMAIL` / `PROVISION_STAFF_A_PASSWORD`
-- `PROVISION_OWNER_B_EMAIL` / `PROVISION_OWNER_B_PASSWORD`
-- `PROVISION_STAFF_B_EMAIL` / `PROVISION_STAFF_B_PASSWORD`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` *(server-only)*
+- `RECONCILE_SECRET` *(server-only — `POST /api/internal/reconcile-expiry`)*
+- `REPORTS_JOB_SECRET` *(server-only — `POST /api/internal/run-reports`)*
+- `CRON_SECRET` *(server-only — Vercel Cron `Authorization: Bearer` header)*
 
-## Database migrations
+## Migrations (run in exact order on an isolated database)
 
-Apply `supabase/migrations/202612300001_phase1_foundation.sql` to each isolated Supabase project (via Supabase SQL Editor or `supabase db push`).
+1. `supabase/migrations/202612300001_phase1_foundation.sql`
+2. `supabase/migrations/202612300002_phase2_budget.sql`
+3. `supabase/migrations/202612300003_phase3_passes.sql`
+4. `supabase/migrations/202612310004_phase4_reports.sql`
 
-Tables created:
-- `public.pilot_enquiries` — RLS enabled with **zero** policies for `anon` or `authenticated`. Accessible strictly via `service_role`.
-- `public.outlets` — RLS enabled; `SELECT` for outlet members, `UPDATE` (safe columns only) for outlet owners. Creation happens atomically via `public.create_outlet_for_owner(...)`.
-- `public.outlet_members` — RLS enabled; `SELECT` for self or outlet owner. Zero `INSERT`/`UPDATE`/`DELETE` policies for `anon`/`authenticated` (prevents self-promotion or role escalation).
-
-## Provisioning isolated test roles
-
-Never put test passwords in source code or public UI. Set the `PROVISION_*` variables in your local shell and run:
+## Verification Commands
 
 ```bash
-npm run roles:provision
-```
-
-This idempotently creates **Test Café A** (Owner A + Staff A) and **Test Café B** (Owner B + Staff B) inside your isolated test/preview Supabase project.
-
-## Retrieving pilot enquiries privately
-
-Enquiries are **never** exposed through a public page or API route. Bhumik retrieves them privately via the CLI script (or Supabase SQL Editor):
-
-```bash
-npm run enquiries:list -- --env preview
-```
-
-A database save **does not** send an email — the confirmation UI explicitly informs visitors of this.
-
-## Verification commands
-
-```bash
+npm ci
 npm run lint
 npm run typecheck
-npm run test:unit   # Unit tests (pricing, pilot validation/handler, demo fixture, templates)
-npm run test:db     # Real PostgreSQL RLS tests executing the exact migration via PGlite
+npm run test       # 11 suites / 66 tests (unit, templates, real PostgreSQL RLS & races via PGlite)
 npm run build
-npm run test:e2e    # Playwright responsive, keyboard, zoom, console, and demo checks
+npx playwright test
 ```
 
-## Phase 1 business materials (`docs/phase-1/`)
+## Pilot Documentation
 
-- `docs/phase-1/owner-interview.md` — 10-interview guide with neutral questions and blank note fields
-- `docs/phase-1/prospects.csv` — 30 numbered empty rows for Alkapuri, Vadodara
-- `docs/phase-1/four-reel-brief.md` — 4 editable Reel briefs (Editor A: 1 & 3; Editor B: 2 & 4)
-- `docs/phase-1/footage-request.md` — raw clip checklist, framing, rights, handoff and approval
-- `docs/phase-1/edit-tracker.csv` — 4 template rows with offer version and reapproval tracking
-- `docs/phase-1/release-notes.md` — scope, targets vs actuals, and verification record
-
-## Pilot targets vs actual results
-
-| Metric | Phase 1 Target | Actual (as of `v0.1.0`) |
-|--------|----------------|-------------------------|
-| Owner interviews completed | 10 independent cafés | 0 (template ready) |
-| Prospect list prepared | 30 empty rows (1 neighbourhood) | 30 empty rows ready |
-| Reel briefs & tracker | 4 briefs (Editor A/B split) | 4 briefs + 4 tracker rows ready |
-| Live paying pilots | Validation only (not billed in Phase 1) | 0 |
+- Phase 1 templates: `docs/phase-1/`
+- Phase 2 offer & budget notes: `docs/phase-2/`
+- Phase 3 redesign, counter SOP & recovery: `docs/phase-3/`
+- Phase 4 field dictionary, Fixture A & blank review template: `docs/phase-4/`
+- Phase 5 pilot kit, 20-attempt sheet, scorecard & recovery guide: `docs/phase-5/`

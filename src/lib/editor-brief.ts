@@ -52,7 +52,7 @@ export function generateEditorBrief(input: EditorBriefInput): EditorBriefOutput 
         : "APPROVED TERMS — READY FOR EDITING HANDOFF";
 
   const issuanceNotice =
-    "Guest issuance is not live in Phase 2. Approval authorises these terms for future issuance only — do not promise live pass claims until Bhumik activates issuance.";
+    "Approval authorises these terms for future issuance only — do not advertise live pass claims until Bhumik verifies counter readiness and activates the outlet.";
 
   const windowRange = formatWindowRangeIst(input.startTimeLocal, input.endTimeLocal);
   const activeLines =

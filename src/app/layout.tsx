@@ -20,14 +20,37 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+const siteDescription =
+  "Give guests a reason to return on Wednesday. HouseHour edits your café’s Reels and runs a return offer for your quiet hours within your reward budget.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    brandConfig.siteUrl.startsWith("http")
+      ? brandConfig.siteUrl
+      : "https://househour.vercel.app"
+  ),
   title: {
     default: `${brandConfig.name} — Turn quiet cafe hours into repeat visits`,
     template: `%s | ${brandConfig.name}`,
   },
-  description:
-    "Give guests a reason to return on Wednesday. HouseHour edits your café’s Reels and runs a return offer for your quiet hours within your reward budget.",
+  description: siteDescription,
   applicationName: brandConfig.name,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: brandConfig.name,
+    title: `${brandConfig.name} — Give guests a reason to return on Wednesday.`,
+    description: siteDescription,
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: `${brandConfig.name} — Turn quiet cafe hours into repeat visits`,
+    description: siteDescription,
+  },
   robots: brandConfig.isPreview
     ? { index: false, follow: false }
     : { index: true, follow: true },
@@ -55,7 +78,7 @@ export default function RootLayout({
             role="note"
             className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-xs font-medium px-4 py-1.5 text-center"
           >
-            Preview environment (v0.3.0) — use isolated fictional data when testing.
+            Preview environment ({brandConfig.releaseVersion}) — use isolated fictional data when testing.
           </div>
         )}
         <SiteHeader />

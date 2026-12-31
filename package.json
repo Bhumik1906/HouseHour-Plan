@@ -1,8 +1,8 @@
 {
-  "name": "househour-phase-1",
-  "version": "0.1.0",
+  "name": "househour",
+  "version": "1.0.0",
   "private": true,
-  "description": "HouseHour Phase 1 — validate the offer and establish authenticated outlet access",
+  "description": "HouseHour — turn quiet café hours into repeat visits with Reels, return passes, capped budgets, and weekly owner reports",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

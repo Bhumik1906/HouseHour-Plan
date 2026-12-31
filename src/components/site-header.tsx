@@ -29,13 +29,13 @@ export function SiteHeader() {
 
   return (
     <header className="w-full border-b border-[var(--border)] bg-[var(--bg)] relative z-40">
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-[1180px] px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
           className="inline-flex items-center shrink-0 min-h-[44px]"
           aria-label={`${brandConfig.name} home`}
         >
-          <BrandLogo className="h-[20px] sm:h-[25px] w-auto" />
+          <BrandLogo className="h-[17px] min-[360px]:h-[20px] sm:h-[25px] w-auto" />
         </Link>
 
         {/* Desktop navigation */}
@@ -66,10 +66,10 @@ export function SiteHeader() {
         </nav>
 
         {/* Mobile controls */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-1.5 sm:gap-2 md:hidden shrink-0">
           <Link
             href="/pilot"
-            className="inline-flex items-center justify-center min-h-[40px] px-3 text-xs font-semibold rounded-sm bg-[var(--accent)] text-[var(--bg)] whitespace-nowrap"
+            className="inline-flex items-center justify-center min-h-[40px] px-2.5 sm:px-3 text-xs font-semibold rounded-sm bg-[var(--accent)] text-[var(--bg)] whitespace-nowrap"
           >
             Request pilot
           </Link>

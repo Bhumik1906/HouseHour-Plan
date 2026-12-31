@@ -23,7 +23,10 @@ export function SiteFooter() {
             <BrandLogo className="h-[22px] w-auto mb-3" />
             <p className="text-[var(--ink-muted)] leading-relaxed max-w-xs">
               Built for independent cafés in {brandConfig.city}. Release{" "}
-              <span className="tabular-nums font-semibold text-[var(--ink)]">v0.3.0</span>.
+              <span className="tabular-nums font-semibold text-[var(--ink)]">
+                {brandConfig.releaseVersion}
+              </span>
+              .
             </p>
           </div>
 
