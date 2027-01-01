@@ -154,27 +154,47 @@ export function parsePilotPlan(value: string | null | undefined): PilotPlanChoic
 
 export const PRICING_FAQS = [
   {
-    q: "How much effort does this take for counter staff?",
-    a: "After a guest pays in your billing system, staff tap Issue pass and show a short-lived code. When the guest returns in the agreed window, staff scan the pass once and confirm the qualifying purchase. Zero phone numbers or guest accounts are collected.",
+    q: "Who pays for the brownie or reward budget?",
+    a: "The café funds its own rewards at your actual unit cost inside the spending cap you approve before launch. Saving and redeeming a pass is always free for guests.",
   },
   {
-    q: "Do guests have to download an app or sign up?",
-    a: "No. Guests save their return pass straight in their mobile browser. There is no app download, login, OTP, or marketing opt-in required to save or use a pass.",
+    q: "Can a campaign overspend its approved limit?",
+    a: "No. Every saved pass reserves its reward cost against your approved cap in an atomic server check using integer paise. If the remaining balance cannot cover a pass, new claims stop automatically.",
   },
   {
-    q: "Who pays for the brownie or reward?",
-    a: "The café funds rewards separately at your actual unit cost, strictly capped at the budget you approve before launch. Saving and using a pass is always free for guests. Any future messaging expense would be disclosed before activation.",
+    q: "When is a return pass valid and how does expiry work?",
+    a: "Each pass locks the approved offer terms, return date, and operating window in Asia/Kolkata (IST). Unused passes expire automatically when the window closes and return their reservation to available once.",
   },
   {
-    q: "Can a pass be redeemed twice or overspend the cap?",
-    a: "No. Each saved pass reserves its reward amount against the approved cap inside one atomic check. Once redeemed or expired, it cannot be used again and the same reward is never deducted twice.",
+    q: "What are the redemption conditions?",
+    a: "Guests must meet the qualifying purchase you set (for example, two paid cold coffees on one bill) inside the stated IST window. Staff confirm the qualifying order before serving the reward.",
   },
   {
-    q: "What does the interactive demo measure?",
-    a: "Nothing live. It uses fictional cafés and fixed January 2027 dates strictly in your browser so you can inspect the owner, guest, and staff views. A recorded redemption in live reporting never proves a brand-new customer or extra bill on its own.",
+    q: "Can a pass be scanned or redeemed twice?",
+    a: "No. Confirmation moves a reservation from reserved to spent exactly once inside a concurrency-safe transaction. Repeated scans show Already used and replace the guest code with a closed receipt.",
   },
   {
-    q: "What if we also want help editing promotional videos?",
-    a: "Optional video editing is available by enquiry under Studio (₹2,500) or paired with Automate as Campaign Partner (₹3,999). Your café owns the footage and posts from your own account, and you may renew either service independently.",
+    q: "Do guests need an app, login, or phone number?",
+    a: "No. Passes save directly in the guest’s mobile browser using opaque tokens. Guests should be aware that clearing browser data or switching devices removes local access to that saved pass.",
+  },
+  {
+    q: "How much work is this for counter staff?",
+    a: "After payment, staff tap Issue pass and display a 90-second single-use code. When a guest returns, staff scan the QR or enter the short backup code and confirm the order once.",
+  },
+  {
+    q: "How do owner and staff sign-in permissions work?",
+    a: "Owner and staff accounts use managed authentication with role-based permissions and database row-level security. Staff can only use the counter desk; drafts, reports, pass logs, and budgets are owner-only.",
+  },
+  {
+    q: "Does HouseHour integrate automatically with our POS?",
+    a: "No. HouseHour does not claim automatic POS sync or guaranteed incremental sales. Staff confirm paid orders at the counter, and owners may enter aggregate bill counts for weekly comparisons.",
+  },
+  {
+    q: "How do pricing, standalone Studio, and enquiries work?",
+    a: "Automate is ₹1,499 per outlet for 30 days. Studio video editing is ₹2,500 standalone or paired with Automate as Campaign Partner (₹3,999). Exact creative scope is agreed during your enquiry, and no payment is taken when you enquire.",
+  },
+  {
+    q: "What happens if we pause or cancel an offer?",
+    a: "Pausing immediately blocks new invitations and unused claims while preserving already-saved passes for their original windows. Unredeemed reservations release automatically once those windows expire.",
   },
 ] as const;

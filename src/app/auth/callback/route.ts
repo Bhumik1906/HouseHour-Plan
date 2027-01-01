@@ -11,7 +11,9 @@ function sanitizeNextPath(raw: string | null): string {
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const nextPath = sanitizeNextPath(searchParams.get("next"));
+  const type = searchParams.get("type");
+  const nextPath =
+    type === "recovery" ? "/update-password" : sanitizeNextPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createServerSupabaseClient();

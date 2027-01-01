@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -117,12 +118,20 @@ export function SignInForm({ configured, nextPath, initialError }: SignInFormPro
       </div>
 
       <div>
-        <label
-          htmlFor="signin-password"
-          className="block text-sm font-semibold text-[var(--ink)] mb-1.5"
-        >
-          Password
-        </label>
+        <div className="flex items-center justify-between mb-1.5">
+          <label
+            htmlFor="signin-password"
+            className="block text-sm font-semibold text-[var(--ink)]"
+          >
+            Password
+          </label>
+          <Link
+            href="/forgot-password"
+            className="text-xs font-semibold text-[var(--accent)] hover:underline underline-offset-4"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <input
           id="signin-password"
           name="password"

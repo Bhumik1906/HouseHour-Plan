@@ -247,12 +247,12 @@ export function InteractivePassCard({
               <div>
                 <h2
                   className={`font-display font-normal text-[var(--ink)] leading-[1.1] tracking-[-0.015em] ${
-                    compact ? "text-[22px]" : "text-[25px] sm:text-[27px]"
+                    compact ? "text-[22px]" : "text-[23px] min-[380px]:text-[25px] sm:text-[27px]"
                   }`}
                 >
                   Two cold coffees.
                   <br />
-                  <span className="whitespace-nowrap">One mini brownie on us.</span>
+                  <span className="min-[380px]:whitespace-nowrap">One mini brownie on us.</span>
                 </h2>
                 <p className="text-[12px] text-[var(--ink-muted)] mt-[6px]">
                   Alkapuri Roast House · Example invitation

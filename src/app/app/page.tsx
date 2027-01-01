@@ -176,13 +176,27 @@ export default async function AppHomePage() {
 
         <div className="flex flex-wrap items-center gap-2">
           {activeMembership?.outlet && activeMembership.role === "owner" && (
-            <Link
-              href="/app/reports"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
-            >
-              <BarChart3 className="h-4 w-4" aria-hidden="true" />
-              Reports
-            </Link>
+            <>
+              <Link
+                href="/app/passes"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+              >
+                Passes
+              </Link>
+              <Link
+                href="/app/staff"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+              >
+                Staff
+              </Link>
+              <Link
+                href="/app/reports"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+              >
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                Reports
+              </Link>
+            </>
           )}
           {activeMembership?.outlet && (
             <Link

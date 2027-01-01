@@ -83,14 +83,6 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {brandConfig.isPreview && (
-          <div
-            role="note"
-            className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-xs font-medium px-4 py-1.5 text-center relative z-50"
-          >
-            Preview environment — isolated test data only.
-          </div>
-        )}
         <SiteHeader />
         <main id="main-content" className="flex-1 w-full">
           {children}

@@ -99,10 +99,12 @@ test("See You Wednesday hero, opening intro, five defect regressions, story & pr
   await expect(demo.getByText("SAMPLE-ALKA")).toBeVisible();
   await expect(page).toHaveURL(/view=guest#interactive-demo/);
 
-  // DEFECT D: Both "Try a Wednesday" links use canonical /#interactive-demo & open Owner
-  const headerTry = page.locator("header").getByRole("link", { name: "Try a Wednesday" });
-  await expect(headerTry).toHaveAttribute("href", "/#interactive-demo");
-  const heroTry = page.getByRole("region", { name: /See you Wednesday/i }).getByRole("link", { name: "Try a Wednesday" }).last();
+  // DEFECT D: Header primary CTA is Request a pilot; Hero & closing "Try a Wednesday" links use canonical /#interactive-demo
+  const headerPilot = page.locator("header").getByRole("link", { name: "Request a pilot" });
+  await expect(headerPilot).toHaveAttribute("href", "/pilot?plan=automate");
+  const heroTry = page
+    .getByRole("region", { name: /See you Wednesday/i })
+    .getByRole("link", { name: "Try a Wednesday" });
   await expect(heroTry).toHaveAttribute("href", "/#interactive-demo");
 
   await demo.getByRole("tab", { name: "Owner" }).click();
@@ -194,7 +196,9 @@ test("See You Wednesday hero, opening intro, five defect regressions, story & pr
   await expect(demo.getByTestId("owner-available")).toHaveText("₹120");
   await expect(demo.getByText("40 passes redeemed")).toBeVisible();
 
-  // Story section checks at 1440x900 — jump cleanly to Scene 1 via tab and verify forward/back
+  // Story section checks at 1440x900 — verify SINGLE heading in DOM (duplicate resolved!) & tab jump
+  const storyHeadingCount = await page.getByRole("heading", { name: "One pass, start to finish." }).count();
+  expect(storyHeadingCount, "Story heading must appear only ONCE in the DOM").toBe(1);
   const story = page.locator("#how-it-works");
   await story.scrollIntoViewIfNeeded();
   await expect(story.getByRole("heading", { name: "One pass, start to finish." })).toBeVisible();
@@ -213,14 +217,38 @@ test("See You Wednesday hero, opening intro, five defect regressions, story & pr
     fullPage: false,
   });
 
-  // Pricing receipt check + optional video editing disclosure closed by default
+  // Product benefits section
+  const product = page.locator("#product");
+  await product.scrollIntoViewIfNeeded();
+  await expect(product.getByText("Owner-approved reward limits")).toBeVisible();
+  await expect(product.getByText("Weekly matched-window reports")).toBeVisible();
+
+  // Interactive ROI calculator updates immediately
+  const calc = page.locator("#calculator");
+  await calc.scrollIntoViewIfNeeded();
+  await expect(calc.getByTestId("calc-total-cost")).toHaveText("₹2,549");
+  await expect(calc.getByTestId("calc-breakeven")).toHaveText("24 extra orders");
+  await calc.getByRole("button", { name: "Campaign Partner (₹3,999)" }).click();
+  await expect(calc.getByTestId("calc-total-cost")).toHaveText("₹5,049");
+  await page.screenshot({
+    path: path.join(evidenceDir, "calculator-1440x900.png"),
+    fullPage: false,
+  });
+
+  // Solutions section (Studio / Campaign Partner integrated cleanly)
+  const solutions = page.locator("#solutions");
+  await solutions.scrollIntoViewIfNeeded();
+  await expect(solutions.getByRole("heading", { name: /Studio editing, when you want it/i })).toBeVisible();
+
+  // Pricing receipt check + all 3 transparent plans visible
   const pricing = page.locator("#pricing");
   await pricing.scrollIntoViewIfNeeded();
   await expect(pricing.getByText("₹2,299")).toBeVisible();
   await expect(pricing.getByText("₹2,549")).toBeVisible();
   await expect(pricing.getByText(/24 extra orders/)).toBeVisible();
-  await expect(pricing.getByText("No payment is taken when you enquire.")).toBeVisible();
-  await expect(pricing.getByRole("link", { name: /Enquire about Studio/i })).toBeHidden();
+  await expect(pricing.getByText("Automate").first()).toBeVisible();
+  await expect(pricing.getByText("Studio").first()).toBeVisible();
+  await expect(pricing.getByText("Campaign Partner").first()).toBeVisible();
 
   await page.screenshot({
     path: path.join(evidenceDir, "pricing-1440x900.png"),
@@ -228,7 +256,7 @@ test("See You Wednesday hero, opening intro, five defect regressions, story & pr
   });
 
   // Pilot plan preselection & chosen plan appears FIRST
-  await pricing.getByRole("link", { name: "Request a pilot" }).click();
+  await pricing.getByRole("link", { name: "Request Automate" }).click();
   await expect(page).toHaveURL(/\/pilot\?plan=automate/);
   const firstRadio = page.locator('input[type="radio"][name="plan"]').first();
   await expect(firstRadio).toHaveValue("automate");
@@ -238,6 +266,16 @@ test("See You Wednesday hero, opening intro, five defect regressions, story & pr
   const studioFirst = page.locator('input[type="radio"][name="plan"]').first();
   await expect(studioFirst).toHaveValue("studio");
   await expect(studioFirst).toBeChecked();
+
+  // Forgot password & update password routes + protected owner pages redirect cleanly
+  await page.goto("/forgot-password");
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
+  await page.goto("/update-password");
+  await expect(page.getByRole("heading", { name: "Set a new password" })).toBeVisible();
+  await page.goto("/app/passes");
+  await expect(page).toHaveURL(/\/sign-in/);
+  await page.goto("/app/staff");
+  await expect(page).toHaveURL(/\/sign-in/);
 
   // Direct /demo & protected /app redirect
   await page.goto("/demo");

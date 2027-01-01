@@ -248,51 +248,56 @@ export function ThreeSceneStory() {
       aria-label="How one Wednesday pass works"
       className="w-full bg-[#1B1410] text-[var(--hero-cream)] scroll-anchor"
     >
+      {/* Single semantic heading rendered ONCE — never duplicated between desktop & mobile */}
+      <div className="hh-container pt-[56px] sm:pt-[72px] lg:pt-[84px] pb-[16px] flex flex-wrap items-end justify-between gap-[16px]">
+        <div className="space-y-[4px]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--brass)]">
+            How it works
+          </p>
+          <h2 className="font-display text-[32px] sm:text-[40px] xl:text-[46px] font-normal leading-none text-[#F6F1E7]">
+            One pass, start to finish.
+          </h2>
+        </div>
+
+        <a
+          href="#pricing"
+          className="hh-link-underline text-[13px] font-medium text-[var(--brass)] hover:text-[#F6F1E7] shrink-0"
+        >
+          Skip to pricing
+        </a>
+      </div>
+
       {/* Desktop pinned full-bleed horizontal chapter (≥1024×680 normal motion) */}
       <div
         ref={pinSectionRef}
-        className="hidden lg:flex flex-col justify-between h-[100svh] max-h-[920px] min-h-[680px] overflow-hidden relative"
+        className="hidden lg:flex flex-col justify-between h-[calc(100svh-80px)] max-h-[820px] min-h-[600px] overflow-hidden relative"
       >
-        {/* Top bar overlaid cleanly */}
-        <div className="hh-container relative z-20 pt-[88px] pb-[16px] flex items-center justify-between gap-[16px]">
-          <div className="space-y-[2px]">
-            <h2 className="font-display text-[36px] xl:text-[44px] font-normal leading-none text-[#F6F1E7]">
-              One pass, start to finish.
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-[12px]">
-            <span
-              className="text-[14px] font-semibold tabular-nums text-[var(--brass)]"
-              aria-live="polite"
-            >
-              0{activeIndex + 1} / 0{STORY_SCENES.length}
-            </span>
-            <button
-              type="button"
-              aria-label="Previous scene"
-              onClick={() => goToScene(activeIndex - 1)}
-              disabled={activeIndex === 0}
-              className="hh-press inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border border-[#F6F1E7]/30 text-[#F6F1E7] hover:bg-white/10 disabled:opacity-35"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next scene"
-              onClick={() => goToScene(activeIndex + 1)}
-              disabled={activeIndex === STORY_SCENES.length - 1}
-              className="hh-press inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border border-[#F6F1E7]/30 text-[#F6F1E7] hover:bg-white/10 disabled:opacity-35"
-            >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <a
-              href="#pricing"
-              className="hh-link-underline text-[13px] font-medium text-[#F6F1E7]/85 hover:text-[#F6F1E7] ml-[6px]"
-            >
-              Skip to pricing
-            </a>
-          </div>
+        {/* Step counter & arrows */}
+        <div className="hh-container relative z-20 pt-[12px] pb-[12px] flex items-center justify-end gap-[12px]">
+          <span
+            className="text-[14px] font-semibold tabular-nums text-[var(--brass)]"
+            aria-live="polite"
+          >
+            0{activeIndex + 1} / 0{STORY_SCENES.length}
+          </span>
+          <button
+            type="button"
+            aria-label="Previous scene"
+            onClick={() => goToScene(activeIndex - 1)}
+            disabled={activeIndex === 0}
+            className="hh-press inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border border-[#F6F1E7]/30 text-[#F6F1E7] hover:bg-white/10 disabled:opacity-35"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next scene"
+            onClick={() => goToScene(activeIndex + 1)}
+            disabled={activeIndex === STORY_SCENES.length - 1}
+            className="hh-press inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border border-[#F6F1E7]/30 text-[#F6F1E7] hover:bg-white/10 disabled:opacity-35"
+          >
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
 
         {/* Full-bleed horizontal track */}
@@ -372,19 +377,7 @@ export function ThreeSceneStory() {
       </div>
 
       {/* Mobile, tablet, short-window & reduced-motion vertical editorial sequence */}
-      <div className="lg:hidden py-[56px] sm:py-[72px] space-y-[32px]">
-        <div className="hh-container flex items-end justify-between gap-[16px]">
-          <h2 className="font-display type-section font-normal text-[#F6F1E7]">
-            One pass, start to finish.
-          </h2>
-          <a
-            href="#pricing"
-            className="text-[13px] font-medium text-[var(--brass)] underline underline-offset-4 shrink-0"
-          >
-            Skip to pricing
-          </a>
-        </div>
-
+      <div className="lg:hidden pb-[56px] sm:pb-[72px] pt-[12px] space-y-[24px]">
         <div className="space-y-[24px]">
           {STORY_SCENES.map((scene) => (
             <article key={scene.id} className="relative overflow-hidden">

@@ -8,15 +8,18 @@ import { BrandLogo } from "@/components/brand-logo";
 import { brandConfig } from "@/lib/brand";
 
 const PRIMARY_LINKS = [
+  { href: "/#product", label: "Product" },
   { href: "/#how-it-works", label: "How it works" },
+  { href: "/#solutions", label: "Solutions" },
   { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 const MENU_EXTRA_LINKS = [
-  { href: "/#interactive-demo", label: "Try a Wednesday" },
-  { href: "/#faq", label: "FAQ" },
-  { href: "/pilot?plan=automate", label: "Request a pilot" },
+  { href: "/#calculator", label: "ROI calculator" },
+  { href: "/#interactive-demo", label: "Explore demo" },
   { href: "/sign-in", label: "Sign in" },
+  { href: "/pilot?plan=automate", label: "Request a pilot" },
 ] as const;
 
 export function SiteHeader() {
@@ -43,8 +46,6 @@ export function SiteHeader() {
     return null;
   }
 
-  // On the homepage, float cleanly over the warm café photograph with one
-  // restrained dark glass pill; transition cleanly to opaque espresso/paper on scroll.
   const onPhoto = isHome && !scrolled;
 
   return (
@@ -53,10 +54,10 @@ export function SiteHeader() {
         isHome
           ? `fixed top-0 left-0 right-0 ${
               onPhoto
-                ? "on-dark text-[var(--hero-cream)] pt-2 sm:pt-3"
-                : "on-dark bg-[#1B1410]/95 border-b border-[var(--hero-rule)] text-[var(--hero-cream)]"
+                ? "on-dark text-[var(--hero-cream)]"
+                : "on-dark bg-[#1B1410]/96 border-b border-[var(--hero-rule)] text-[var(--hero-cream)]"
             }`
-          : "sticky top-0 bg-[var(--bg)]/95 border-b border-[var(--border)] text-[var(--ink)]"
+          : "sticky top-0 bg-[var(--bg)]/96 border-b border-[var(--border)] text-[var(--ink)]"
       }`}
       style={
         isHome && !onPhoto
@@ -64,11 +65,21 @@ export function SiteHeader() {
           : undefined
       }
     >
-      <div className="hh-container">
+      {/* Preview banner integrated directly inside header so it NEVER overlaps nav controls */}
+      {brandConfig.isPreview && (
         <div
-          className={`h-[56px] sm:h-[64px] flex items-center justify-between gap-2 sm:gap-4 transition-all duration-200 ${
+          role="note"
+          className="w-full bg-[var(--warn-bg)] border-b border-[var(--warn-border)] text-[var(--warn-ink)] text-[11px] sm:text-xs font-medium px-4 py-1 text-center"
+        >
+          Preview environment — isolated test data only.
+        </div>
+      )}
+
+      <div className={`hh-container ${onPhoto ? "pt-2 sm:pt-3" : ""}`}>
+        <div
+          className={`h-[56px] sm:h-[64px] flex items-center justify-between gap-1.5 min-[360px]:gap-2 sm:gap-4 transition-all duration-200 ${
             onPhoto
-              ? "hh-glass-dark rounded-full px-4 sm:px-6 border border-[#F6F1E7]/16"
+              ? "hh-glass-dark rounded-full px-3 min-[360px]:px-4 sm:px-6 border border-[#F6F1E7]/16"
               : ""
           }`}
         >
@@ -79,12 +90,12 @@ export function SiteHeader() {
           >
             <BrandLogo
               tone={isHome ? "light" : "dark"}
-              className="h-[17px] min-[360px]:h-[19px] sm:h-[21px] w-auto"
+              className="h-[15px] min-[360px]:h-[19px] sm:h-[20px] w-auto"
             />
           </Link>
 
           {/* Desktop navigation */}
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-[28px]">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-[22px] xl:gap-[26px]">
             {PRIMARY_LINKS.map((item) => (
               <Link
                 key={item.href}
@@ -100,7 +111,7 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-[16px] shrink-0">
+          <div className="hidden lg:flex items-center gap-[14px] shrink-0">
             <Link
               href="/sign-in"
               className={`text-[14px] font-medium whitespace-nowrap transition-colors py-2 hh-link-underline ${
@@ -112,28 +123,29 @@ export function SiteHeader() {
               Sign in
             </Link>
             <Link
-              href="/#interactive-demo"
-              className={`hh-press inline-flex items-center justify-center min-h-[40px] px-[20px] text-[14px] font-semibold rounded-full whitespace-nowrap ${
+              href="/pilot?plan=automate"
+              className={`hh-press inline-flex items-center justify-center min-h-[40px] px-[18px] text-[14px] font-semibold rounded-full whitespace-nowrap ${
                 isHome
-                  ? "bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brass-light,var(--brass))]"
-                  : "bg-[var(--ink)] text-[var(--bg)] hover:bg-[var(--accent)]"
+                  ? "bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brass)]"
+                  : "bg-[var(--accent)] text-[var(--bg)] hover:bg-[var(--accent-hover)]"
               }`}
             >
-              Try a Wednesday
+              Request a pilot
             </Link>
           </div>
 
-          {/* Mobile controls */}
-          <div className="flex items-center gap-1.5 md:hidden shrink-0">
+          {/* Mobile & tablet controls */}
+          <div className="flex items-center gap-1 min-[360px]:gap-1.5 lg:hidden shrink-0">
             <Link
-              href="/#interactive-demo"
-              className={`hh-press inline-flex items-center justify-center min-h-[36px] px-3.5 text-[12px] font-semibold rounded-full whitespace-nowrap ${
+              href="/pilot?plan=automate"
+              className={`hh-press inline-flex items-center justify-center min-h-[36px] px-2.5 min-[360px]:px-3 text-[11px] min-[360px]:text-[12px] font-semibold rounded-full whitespace-nowrap ${
                 isHome
                   ? "bg-[var(--bg)] text-[var(--ink)]"
-                  : "bg-[var(--ink)] text-[var(--bg)]"
+                  : "bg-[var(--accent)] text-[var(--bg)]"
               }`}
             >
-              Try it
+              <span className="min-[380px]:hidden">Pilot</span>
+              <span className="hidden min-[380px]:inline">Request pilot</span>
             </Link>
             <button
               type="button"
@@ -141,7 +153,7 @@ export function SiteHeader() {
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-              className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full ${
+              className={`inline-flex items-center justify-center min-h-[40px] min-w-[40px] min-[360px]:min-h-[44px] min-[360px]:min-w-[44px] rounded-full ${
                 isHome
                   ? "text-[var(--hero-cream)] hover:bg-white/10"
                   : "text-[var(--ink)] hover:bg-[var(--surface)]"
@@ -162,7 +174,7 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label="Mobile"
-          className={`md:hidden mt-2 mx-4 rounded-[18px] border px-5 py-2 shadow-lg ${
+          className={`lg:hidden mt-2 mx-4 mb-2 rounded-[18px] border px-5 py-2 shadow-lg ${
             isHome
               ? "bg-[#1B1410]/96 border-[var(--hero-rule)] text-[var(--hero-cream)]"
               : "bg-[var(--surface-raised)] border-[var(--border)] text-[var(--ink)]"
