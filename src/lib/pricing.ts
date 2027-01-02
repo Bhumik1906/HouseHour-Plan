@@ -52,14 +52,14 @@ export const PLANS: readonly PlanDefinition[] = [
     pricePaise: STUDIO_PRICE_PAISE,
     billingCycle: "per outlet / 30 days",
     summary:
-      "Four edited vertical Reels from your raw café clips, with up to two consolidated revision rounds per Reel. Editing only.",
+      "A standalone, optional video-editing service. Your café supplies raw vertical clips; HouseHour edits them to an agreed creative brief.",
     includes: [
-      "Four vertical Reels (9:16) edited from footage you supply",
-      "Up to two consolidated revision rounds per Reel",
-      "Accurate on-screen offer terms and date checks",
-      "Delivered ready for you to post on your own account",
+      "Editing from raw vertical clips your café supplies",
+      "Work follows a creative brief agreed before editing begins",
+      "Your café retains ownership of all original footage",
+      "Exact deliverables and turnaround confirmed during enquiry",
     ],
-    note: "Editing only — no campaign software, filming, or auto-posting.",
+    note: "Editing only — optional, standalone, and no software required.",
     ctaLabel: "Enquire about Studio",
   },
   {
@@ -68,19 +68,19 @@ export const PLANS: readonly PlanDefinition[] = [
     pricePaise: CAMPAIGN_PARTNER_PRICE_PAISE,
     billingCycle: "per outlet / 30 days",
     summary:
-      "The complete offer-and-content pilot pairing Automate and Studio. Owners may renew either service independently.",
-    badge: "Flagship option",
+      "Combines Automate (₹1,499) and Studio (₹2,500) under one brief. Both services can be renewed independently after 30 days.",
+    badge: "Combined option",
     breakdown: [
-      { label: "Automate fee (software & offer setup)", pricePaise: AUTOMATE_PRICE_PAISE },
-      { label: "Studio fee (4 edited vertical Reels)", pricePaise: STUDIO_PRICE_PAISE },
+      { label: "Automate (software & offer setup)", pricePaise: AUTOMATE_PRICE_PAISE },
+      { label: "Studio (optional video-editing service)", pricePaise: STUDIO_PRICE_PAISE },
     ],
     includes: [
-      "Everything in Automate (₹1,499) plus everything in Studio (₹2,500)",
-      "Shared brief so every Reel, pass and summary matches the same terms",
-      "Bhumik reviews each edit against your approved offer before handoff",
-      "Renew Automate and Studio together or independently after 30 days",
+      "Everything in Automate (₹1,499) plus Studio editing (₹2,500)",
+      "Shared brief so edited clips match your approved offer terms",
+      "Your café retains full ownership of its original footage",
+      "Renew Automate and Studio independently after the initial period",
     ],
-    note: "Proposed pilot fee. Rewards are funded separately by the café.",
+    note: "Exact deliverables and turnaround confirmed during enquiry. Café funds rewards separately.",
     ctaLabel: "Enquire about Campaign Partner",
   },
 ] as const;
@@ -183,15 +183,19 @@ export const PRICING_FAQS = [
   },
   {
     q: "How do owner and staff sign-in permissions work?",
-    a: "Owner and staff accounts use managed authentication with role-based permissions and database row-level security. Staff can only use the counter desk; drafts, reports, pass logs, and budgets are owner-only.",
+    a: "Owner and staff sign-in, password recovery, role-based access control, and database row-level security are built into the application and verified against PostgreSQL migrations in automated tests. Hosted live sign-in activates once an environment is connected to isolated Supabase credentials — check /sign-in for the current connection status.",
   },
   {
     q: "Does HouseHour integrate automatically with our POS?",
     a: "No. HouseHour does not claim automatic POS sync or guaranteed incremental sales. Staff confirm paid orders at the counter, and owners may enter aggregate bill counts for weekly comparisons.",
   },
   {
-    q: "How do pricing, standalone Studio, and enquiries work?",
-    a: "Automate is ₹1,499 per outlet for 30 days. Studio video editing is ₹2,500 standalone or paired with Automate as Campaign Partner (₹3,999). Exact creative scope is agreed during your enquiry, and no payment is taken when you enquire.",
+    q: "How do weekly reports distinguish recorded data from bill counts?",
+    a: "Invitations issued, passes claimed, redemptions, expiries, and reward spending are recorded directly by HouseHour. Aggregate paid-bill counts may be entered manually by the owner for comparable windows. Reports never claim to prove causation or guaranteed incremental sales, and show an insufficient-data notice when comparison windows are missing.",
+  },
+  {
+    q: "What is included in Studio editing?",
+    a: "Studio (₹2,500 / outlet / 30 days) is an optional standalone video-editing service. Your café supplies raw vertical clips and retains full ownership of original footage. Exact deliverables and turnaround are confirmed during your enquiry against an agreed creative brief.",
   },
   {
     q: "What happens if we pause or cancel an offer?",

@@ -127,7 +127,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
       <div
         role="status"
         aria-live="polite"
-        className="border border-[var(--accent)] bg-[var(--accent-tint)] p-6 sm:p-8 rounded-sm space-y-4"
+        className="border border-[#777D69] bg-[#E6E8E0] p-6 sm:p-8 rounded-[20px] space-y-4"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2
@@ -153,7 +153,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
         <div className="pt-4 border-t border-[var(--accent)]/25 flex flex-wrap gap-3">
           <Link
             href="/demo"
-            className="inline-flex items-center justify-center min-h-[44px] px-5 bg-[var(--accent)] text-[#FAF9F6] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+            className="hh-press inline-flex items-center justify-center min-h-[44px] px-5 bg-[#382F28] text-[#FBFAF7] text-sm font-semibold rounded-full hover:bg-[#252722]"
           >
             Try the Wednesday demo
           </Link>
@@ -166,7 +166,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
               setQuietPeriod("");
               idempotencyKeyRef.current = makeIdempotencyKey();
             }}
-            className="inline-flex items-center justify-center min-h-[44px] px-5 border border-[var(--ink)] text-[var(--ink)] text-sm font-medium rounded-sm hover:bg-[var(--bg)]"
+            className="hh-press inline-flex items-center justify-center min-h-[44px] px-5 border border-[#382F28] text-[#252722] text-sm font-medium rounded-full hover:bg-[#F3F0E9]"
           >
             Submit another enquiry
           </button>
@@ -179,7 +179,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
     <form
       onSubmit={submitEnquiry}
       noValidate
-      className="border border-[var(--border)] bg-[var(--surface-raised)] p-5 sm:p-8 rounded-sm space-y-6"
+      className="border border-[var(--border-strong)]/70 bg-[#FBFAF7] p-6 sm:p-8 rounded-[20px] space-y-6 shadow-[0_18px_40px_-30px_rgba(37,39,34,0.2)]"
     >
       {brandConfig.isPreview && (
         <div className="bg-[var(--warn-bg)] border border-[var(--warn-border)] text-[var(--warn-ink)] text-xs p-3 rounded-sm">
@@ -232,7 +232,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
           placeholder="e.g. Alkapuri Roast House"
           aria-invalid={!!fieldErrors.cafeName}
           aria-describedby={fieldErrors.cafeName ? "err-cafe-name" : undefined}
-          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-sm focus:border-[var(--accent)]"
+          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-xl focus:border-[var(--accent)] focus:bg-[#FBFAF7] transition-colors"
         />
         {fieldErrors.cafeName && (
           <p id="err-cafe-name" className="mt-1.5 text-xs font-medium text-[var(--danger-ink)]">
@@ -256,10 +256,10 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
           maxLength={160}
           value={contactMethod}
           onChange={(e) => setContactMethod(e.target.value)}
-          placeholder="e.g. owner@yourcafe.in or +91 98250 00000"
+          placeholder="owner@cafe.in or +91 98250 00000"
           aria-invalid={!!fieldErrors.contactMethod}
           aria-describedby={fieldErrors.contactMethod ? "err-contact" : "hint-contact"}
-          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-sm focus:border-[var(--accent)]"
+          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-xl focus:border-[var(--accent)] focus:bg-[#FBFAF7] transition-colors"
         />
         <p id="hint-contact" className="mt-1 text-xs text-[var(--ink-muted)]">
           Email or WhatsApp number.
@@ -323,7 +323,7 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
           placeholder="e.g. Wednesday 2–5 pm"
           aria-invalid={!!fieldErrors.quietPeriod}
           aria-describedby={fieldErrors.quietPeriod ? "err-quiet" : undefined}
-          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-sm focus:border-[var(--accent)]"
+          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-xl focus:border-[var(--accent)] focus:bg-[#FBFAF7] transition-colors"
         />
         {fieldErrors.quietPeriod && (
           <p id="err-quiet" className="mt-1.5 text-xs font-medium text-[var(--danger-ink)]">
@@ -333,7 +333,8 @@ export function PilotForm({ initialPlan }: PilotFormProps) {
       </div>
 
       <p className="text-xs text-[var(--ink-muted)] leading-relaxed border-t border-[var(--border)] pt-4">
-        Bhumik will use these details to discuss your café’s pilot. No payment is taken and you are never enrolled automatically.
+        HouseHour stores your enquiry privately to follow up about a pilot for your café. No
+        payment is taken and submitting this form never automatically enrols an outlet.
       </p>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">

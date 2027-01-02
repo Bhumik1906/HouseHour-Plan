@@ -2,146 +2,283 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2, Rotate3d } from "lucide-react";
 import { OpeningIntro } from "@/components/opening-intro";
-import { InteractivePassCard } from "@/components/interactive-pass-card";
+import { MagneticWrap } from "@/components/motion-primitives";
 
 /**
- * See You Wednesday — Full-bleed photographic café table hero.
- *
- * Single semantic DOM tree shared across mobile (390×844) and desktop (1280–1920):
- * - One <h1>, one proposition, one CTA pair, one interactive return pass.
- * - Separate portrait & landscape table photographs via <picture>.
+ * HOUSEHOUR V5 — Warm Editorial Hero
+ * Precision interface composition on warm porcelain ground (#F3F0E9).
+ * Shows hospitality and software together: a physical paid receipt handing off
+ * to a frosted return pass and compact live budget ledger chip.
  */
 export function HeroSection() {
   const heroRef = useRef<HTMLElement | null>(null);
-  const [introEntering, setIntroEntering] = useState(false);
-  const [pointerOffset, setPointerOffset] = useState<{ x: number; y: number }>({
-    x: 0,
-    y: 0,
-  });
+  const [flipped, setFlipped] = useState(false);
+  const [scrollY, setScrollY] = useState(0);
+  const [ptr, setPtr] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (mq?.matches) return;
 
-    const handleMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !heroRef.current) return;
+    const onScroll = () => {
+      if (window.innerWidth < 1024) return;
+      setScrollY(Math.min(480, window.scrollY));
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || window.innerWidth < 1024 || !heroRef.current) return;
       const r = heroRef.current.getBoundingClientRect();
-      if (r.height <= 0) return;
       const nx = (e.clientX / r.width - 0.5) * 2;
       const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      setPointerOffset({
-        x: Math.max(-7, Math.min(7, nx * 6.5)),
-        y: Math.max(-5, Math.min(5, ny * 4.5)),
-      });
+      setPtr({ x: Math.max(-1, Math.min(1, nx)), y: Math.max(-1, Math.min(1, ny)) });
     };
 
     const el = heroRef.current;
-    el?.addEventListener("pointermove", handleMove, { passive: true });
-    return () => el?.removeEventListener("pointermove", handleMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    el?.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      el?.removeEventListener("pointermove", onMove);
+    };
   }, []);
 
-  function handleTryWednesday() {
-    window.dispatchEvent(new CustomEvent("hh:demo-view", { detail: { role: "owner" } }));
+  function handleSeePass() {
+    window.dispatchEvent(new CustomEvent("hh:demo-view", { detail: { role: "guest" } }));
   }
 
   return (
     <section
       ref={heroRef}
-      aria-label="HouseHour — See you Wednesday"
-      className="on-dark relative w-full overflow-hidden bg-[#1B1410] text-[var(--hero-cream)]"
+      aria-label="HouseHour — Quiet-hour return passes for independent cafés"
+      className="relative w-full overflow-hidden bg-[#F3F0E9] text-[#252722] border-b border-[var(--border)]"
     >
-      {/* Full-bleed café table photograph (separate portrait & landscape crops) */}
-      <div
-        className="absolute inset-0 overflow-hidden pointer-events-none"
-        style={{
-          transform: `translate3d(${pointerOffset.x.toFixed(1)}px, ${pointerOffset.y.toFixed(1)}px, 0) scale(1.025)`,
-          transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-      >
-        <picture>
-          <source
-            media="(max-width: 767px)"
-            srcSet="/images/hero-table-mobile.webp"
-            type="image/webp"
-          />
-          <img
-            src="/images/hero-table-desktop.webp"
-            alt="Warm worn oak café table in golden late-afternoon window light, with an iced cold coffee on a dark stoneware saucer, a faint coffee ring, and a hand reaching for the glass"
-            width={1600}
-            height={900}
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover object-center md:object-[62%_38%]"
-          />
-        </picture>
+      <OpeningIntro />
 
-        {/* Controlled local scrims preserving sunlit wood & glass while ensuring AA contrast */}
+      {/* Subtle warm editorial background texture + architectural column tint */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
         <div
-          aria-hidden="true"
-          className="hidden md:block absolute inset-0"
+          className="absolute inset-y-0 right-0 w-full lg:w-[46%] bg-[#EDE9E0]/65 border-l border-[#E5E0D7]/80"
           style={{
-            background:
-              "linear-gradient(90deg, rgba(27,20,16,0.78) 0%, rgba(27,20,16,0.52) 42%, rgba(27,20,16,0.08) 70%, rgba(27,20,16,0.22) 100%), linear-gradient(180deg, rgba(27,20,16,0.44) 0%, rgba(27,20,16,0.05) 32%, rgba(27,20,16,0.18) 62%, rgba(27,20,16,0.82) 100%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="md:hidden absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(27,20,16,0.82) 0%, rgba(27,20,16,0.62) 38%, rgba(27,20,16,0.16) 62%, rgba(27,20,16,0.42) 100%)",
+            transform: `translate3d(0, ${(scrollY * 0.04).toFixed(1)}px, 0)`,
           }}
         />
       </div>
 
-      {/* Branded 1.1s first-visit opening animation (SVG/CSS only, fail-open) */}
-      <OpeningIntro
-        onPhaseChange={(phase) => {
-          setIntroEntering(phase === "handoff" || phase === "settle");
-        }}
-      />
+      <div className="hh-container relative z-10 py-[32px] sm:py-[56px] lg:py-[80px] flex flex-col justify-between gap-[36px] lg:gap-[52px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[40px] lg:gap-[32px] items-center">
+          {/* LEFT (7 cols): Editorial headline, clear proposition, restrained CTAs */}
+          <div className="lg:col-span-7 space-y-[22px] sm:space-y-[26px]">
+            <p className="inline-flex items-center gap-[8px] text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[var(--olive-deep)]">
+              <span className="h-[6px] w-[6px] rounded-full bg-[var(--clay)]" aria-hidden="true" />
+              Quiet-hour return passes · Independent cafés
+            </p>
 
-      {/* Single semantic foreground layout across phone and desktop */}
-      <div className="hh-container relative z-10 min-h-[100svh] md:min-h-[680px] md:h-[min(100svh,880px)] flex flex-col justify-between md:justify-end pt-[82px] pb-[26px] md:pt-[108px] md:pb-[48px] gap-[24px]">
-        <div className="flex flex-col flex-1 justify-between md:flex-none md:grid md:grid-cols-12 md:gap-[24px] md:items-end w-full">
-          {/* Editorial headline + proposition + actions */}
-          <div className="md:col-span-7 space-y-[14px] md:space-y-[20px] pt-[6px] md:pt-0 md:pb-[8px]">
-            <h1 className="font-display type-hero font-normal text-[#F6F1E7] drop-shadow-[0_4px_24px_rgba(27,20,16,0.55)]">
+            <h1 className="font-display type-hero text-[#252722]">
               See you
               <br />
-              Wednesday
-              <span className="text-[var(--accent-bright)]">.</span>
+              <em className="italic text-[#85543C]">Wednesday.</em>
             </h1>
-            <p className="text-[15px] md:text-[17px] lg:text-[19px] leading-[1.48] md:leading-[1.52] text-[#F6F1E7]/92 max-w-[34ch] md:max-w-[46ch] drop-shadow-[0_2px_12px_rgba(27,20,16,0.55)]">
+
+            <p className="text-[16px] sm:text-[18.5px] leading-[1.58] text-[#5A5D54] max-w-[46ch]">
               Give today’s guests a reason to come back when your café is quiet. You choose the
-              reward and set the spending limit.
+              reward, set the spending limit and stay in control.
             </p>
-            <div className="flex flex-wrap items-center gap-[14px] md:gap-[20px] pt-[4px]">
+
+            <div className="flex flex-wrap items-center gap-[12px] pt-[6px]">
+              <MagneticWrap>
+                <Link
+                  href="/pilot?plan=automate"
+                  className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[50px] px-[26px] rounded-full bg-[var(--espresso)] text-[#FBFAF7] text-[14.5px] font-semibold hover:bg-[#252722]"
+                >
+                  Request a pilot
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </MagneticWrap>
               <Link
-                href="/#interactive-demo"
-                onClick={handleTryWednesday}
-                className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[48px] md:min-h-[52px] px-[22px] md:px-[28px] rounded-full bg-[#F6F1E7] text-[#211B17] text-[15px] font-semibold hover:bg-[var(--brass)] shadow-[0_12px_28px_-10px_rgba(27,20,16,0.5)]"
+                href="/#product"
+                className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[50px] px-[24px] rounded-full border border-[#C2B9AA] bg-[#FBFAF7] text-[#252722] text-[14.5px] font-medium hover:border-[#382F28]"
               >
-                Try a Wednesday
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Explore the demo
               </Link>
-              <a
-                href="#pricing"
-                className="hh-link-underline inline-flex items-center min-h-[44px] md:min-h-[48px] px-[12px] md:px-[6px] rounded-full md:rounded-none bg-[#1B1410]/55 md:bg-transparent text-[14px] md:text-[15px] font-medium text-[#F6F1E7] drop-shadow-[0_1px_8px_rgba(27,20,16,0.85)]"
-              >
-                See pricing
-              </a>
+            </div>
+
+            <div className="pt-[4px] flex flex-wrap gap-x-[18px] gap-y-[6px] text-[12.5px] text-[#5A5D54]">
+              <span>No app or phone number for guests</span>
+              <span aria-hidden="true" className="hidden sm:inline text-[#C2B9AA]">·</span>
+              <span>No automatic POS dependency</span>
+              <span aria-hidden="true" className="hidden sm:inline text-[#C2B9AA]">·</span>
+              <span>No payment on enquiry</span>
             </div>
           </div>
 
-          {/* Separate tactile Return Pass resting across the sunlit oak patch */}
-          <div className="md:col-span-5 flex justify-center md:justify-end pt-[8px] md:pt-0 md:pb-[4px] lg:pb-[18px]">
-            <div className="w-full max-w-[346px] md:max-w-[428px]">
-              <InteractivePassCard entering={introEntering} />
+          {/* RIGHT (5 cols): Layered receipt → frosted return pass → compact budget chip */}
+          <div className="lg:col-span-5 relative flex flex-col items-center lg:items-end justify-center lg:min-h-[440px]">
+            {/* Layer 1 (Back-left): Serrated physical café receipt */}
+            <div
+              className="hidden sm:block absolute left-2 lg:-left-[34px] top-[8px] w-[198px] hh-receipt-edge bg-[#FBFAF7] text-[#252722] rounded-t-[6px] border border-[#E5E0D7] px-[16px] pt-[15px] pb-[18px] shadow-[0_18px_36px_-22px_rgba(37,39,34,0.28)] pointer-events-none select-none"
+              style={{
+                transform: `translate3d(${(ptr.x * -5).toFixed(1)}px, ${(scrollY * -0.04 + ptr.y * -4).toFixed(1)}px, 0) rotate(-5.5deg)`,
+                transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              aria-hidden="true"
+            >
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#5A5D54]">
+                Paid bill · Sample
+              </p>
+              <div className="border-t border-dashed border-[#C2B9AA] my-[8px]" />
+              <div className="space-y-[4px] font-mono text-[11px] tabular-nums">
+                <div className="flex justify-between">
+                  <span>2× Cold coffee</span>
+                  <span>₹360</span>
+                </div>
+                <div className="flex justify-between text-[#5A5D54]">
+                  <span>Mon · 4:15 pm</span>
+                  <span>PAID</span>
+                </div>
+              </div>
+              <div className="border-t border-dashed border-[#C2B9AA] mt-[8px] pt-[7px] flex items-center justify-between text-[10px] font-semibold text-[#4F5544]">
+                <span>90s invite issued</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            {/* Layer 2 (Center focus): Frosted return pass card */}
+            <article
+              data-testid="hero-pass-card"
+              className="relative z-10 w-full max-w-[384px] hh-glass-light rounded-[20px] p-[22px] sm:p-[26px] text-[#252722]"
+              style={{
+                transform: `translate3d(${(ptr.x * 4).toFixed(1)}px, ${(scrollY * -0.08 + ptr.y * 4).toFixed(1)}px, 0) rotate(${flipped ? "0deg" : "0.8deg"})`,
+                transition: "transform 300ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            >
+              {!flipped ? (
+                <div className="space-y-[16px]">
+                  <div className="flex items-center justify-between gap-[10px]">
+                    <span className="inline-flex items-center gap-[6px] px-[10px] py-[4px] rounded-full bg-[#E6E8E0] text-[11px] font-semibold tracking-[0.03em] text-[#4F5544] tabular-nums">
+                      Wed · 2–5 pm IST
+                    </span>
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#73756C]">
+                      Illustrative pass
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="text-[12px] font-medium text-[#5A5D54]">
+                      Alkapuri Roast House · Sample café
+                    </p>
+                    <h2 className="font-display text-[32px] sm:text-[36px] leading-[1.04] text-[#252722] mt-[4px]">
+                      One mini brownie
+                      <br />
+                      <em className="italic text-[#85543C]">with two cold coffees.</em>
+                    </h2>
+                  </div>
+
+                  <div className="border-t border-dashed border-[#C2B9AA]" />
+
+                  <div className="flex items-center justify-between gap-[10px]">
+                    <Link
+                      href="/?view=guest#product"
+                      onClick={handleSeePass}
+                      className="hh-press inline-flex items-center gap-[6px] min-h-[38px] px-[16px] rounded-full bg-[#252722] text-[#FBFAF7] text-[13px] font-semibold hover:bg-[#382F28] whitespace-nowrap"
+                    >
+                      See guest pass
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setFlipped(true)}
+                      className="inline-flex items-center gap-[5px] min-h-[38px] px-[10px] rounded-full text-[13px] font-medium text-[#5A5D54] hover:text-[#252722] whitespace-nowrap"
+                    >
+                      <Rotate3d className="h-3.5 w-3.5" aria-hidden="true" />
+                      Terms
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-[14px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#85543C]">
+                      Pass conditions · Sample
+                    </span>
+                    <span className="text-[11px] text-[#5A5D54] tabular-nums">Wed · 2–5 pm</span>
+                  </div>
+                  <ul className="space-y-[8px] text-[13.5px] leading-snug text-[#252722]">
+                    <li className="flex gap-[8px]">
+                      <CheckCircle2 className="h-4 w-4 text-[#4F5544] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>Two paid cold coffees on one bill between 2:00 pm and 5:00 pm IST.</span>
+                    </li>
+                    <li className="flex gap-[8px]">
+                      <CheckCircle2 className="h-4 w-4 text-[#4F5544] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>Single-use browser pass. No app install or phone number required.</span>
+                    </li>
+                    <li className="flex gap-[8px]">
+                      <CheckCircle2 className="h-4 w-4 text-[#4F5544] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>Unused passes expire at 5:00 pm IST and release ₹20 back to budget.</span>
+                    </li>
+                  </ul>
+                  <div className="pt-[10px] border-t border-dashed border-[#C2B9AA] flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setFlipped(false)}
+                      className="hh-press min-h-[38px] px-[14px] rounded-full bg-[#252722] text-[#FBFAF7] text-[13px] font-semibold hover:bg-[#382F28]"
+                    >
+                      Back to pass
+                    </button>
+                    <Link
+                      href="/?view=guest#product"
+                      onClick={handleSeePass}
+                      className="text-[13px] font-semibold text-[#85543C] hover:underline underline-offset-4"
+                    >
+                      Open guest view →
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </article>
+
+            {/* Layer 3 (Front-right): Compact live budget ledger chip */}
+            <div
+              className="mt-[14px] lg:mt-0 lg:relative lg:-mt-[16px] lg:-mr-[6px] z-20 w-full max-w-[312px] rounded-[16px] bg-[#252722] text-[#F3F0E9] px-[18px] py-[14px] space-y-[10px] shadow-[0_20px_40px_-20px_rgba(37,39,34,0.42)]"
+              style={{
+                transform: `translate3d(${(ptr.x * 7).toFixed(1)}px, ${(scrollY * -0.12 + ptr.y * 6).toFixed(1)}px, 0)`,
+                transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            >
+              <div className="flex items-center justify-between text-[11px] font-semibold">
+                <span className="text-[#F3F0E9]/68 uppercase tracking-[0.08em]">
+                  Reward budget · Sample
+                </span>
+                <span className="text-[#F3F0E9] tabular-nums">₹1,200 cap</span>
+              </div>
+              <div className="w-full h-[6px] rounded-full bg-[#F3F0E9]/14 overflow-hidden flex">
+                <div className="h-full bg-[#F3F0E9]" style={{ width: "66.6%" }} />
+                <div className="h-full bg-[#AA765B]" style={{ width: "25%" }} />
+                <div className="h-full bg-[#777D69]" style={{ width: "8.4%" }} />
+              </div>
+              <div className="grid grid-cols-3 gap-[8px] text-[11px] tabular-nums">
+                <div>
+                  <span className="block text-[#F3F0E9]/55">Spent</span>
+                  <strong className="text-[#F3F0E9]">₹800</strong>
+                </div>
+                <div>
+                  <span className="block text-[#F3F0E9]/55">Reserved</span>
+                  <strong className="text-[#D8AE96]">₹300</strong>
+                </div>
+                <div className="text-right">
+                  <span className="block text-[#F3F0E9]/55">Available</span>
+                  <strong className="text-[#B8C0A8]">₹100</strong>
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Minimal bottom editorial rail */}
+        <div className="pt-[18px] border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-[12px] text-[11px] font-medium uppercase tracking-[0.14em] text-[#73756C]">
+          <span>Vadodara · Built for independent cafés · Asia/Kolkata (IST)</span>
+          <span className="tabular-nums">Approved = Spent + Reserved + Available</span>
         </div>
       </div>
     </section>

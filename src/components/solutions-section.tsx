@@ -1,103 +1,78 @@
 import Link from "next/link";
-import { ArrowRight, Clapperboard, FileText, Repeat } from "lucide-react";
-import {
-  AUTOMATE_PRICE_PAISE,
-  CAMPAIGN_PARTNER_PRICE_PAISE,
-  STUDIO_PRICE_PAISE,
-  formatPaiseToINR,
-} from "@/lib/pricing";
+import { ArrowRight } from "lucide-react";
+import { STUDIO_PRICE_PAISE, formatPaiseToINR } from "@/lib/pricing";
 
-const WORKFLOW_STEPS = [
+const STUDIO_POINTS = [
   {
-    icon: FileText,
-    title: "Shared brief",
-    text: "Start with your approved quiet-hour terms so every visual cue and date matches what counter staff honour.",
+    title: "Raw vertical clips supplied by your café",
+    body: "Film quick clips on your own phone during normal service. HouseHour handles the editing work around your approved quiet-hour brief.",
   },
   {
-    icon: Clapperboard,
-    title: "Café-supplied clips",
-    text: "You film short vertical clips on your own phone and retain full ownership. Exact creative scope is agreed during enquiry.",
+    title: "Your café retains ownership of footage",
+    body: "Original raw clips stay yours. Completed edits are delivered ready for you to publish on your own social account.",
   },
   {
-    icon: Repeat,
-    title: "Independent renewal",
-    text: "Book Studio standalone or pair it with Automate as Campaign Partner. Renew either service separately after 30 days.",
+    title: "Scope and turnaround agreed during enquiry",
+    body: "We do not invent fixed reel quotas, turnaround guarantees, or sample client portfolios. Exact deliverables are confirmed before work begins.",
   },
 ] as const;
 
 export function SolutionsSection() {
   return (
     <section
-      id="solutions"
-      aria-label="Complementary video editing services"
-      className="w-full py-[64px] sm:py-[88px] bg-[var(--surface-soft)] border-b border-[var(--border)] scroll-anchor"
+      id="studio"
+      aria-label="HouseHour Studio editing service"
+      className="w-full py-[80px] sm:py-[112px] bg-[#F3F0E9] border-b border-[var(--border)] scroll-anchor"
     >
-      <div className="hh-container space-y-[36px]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[24px] items-end">
-          <div className="lg:col-span-7 space-y-[8px]">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-              Optional creative service
+      <div className="hh-container space-y-[44px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[28px] lg:gap-[40px] items-start">
+          <div className="lg:col-span-6 space-y-[14px]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#85543C]">
+              HouseHour Studio · Optional add-on
             </p>
-            <h2 className="font-display type-section font-normal text-[var(--ink)]">
-              Studio editing, when you want it.
+            <h2 className="font-display type-section text-[#252722]">
+              Video editing, <em className="italic text-[#4F5544]">only</em> if you want it.
             </h2>
-          </div>
-          <p className="lg:col-span-5 text-[15px] sm:text-[16px] text-[var(--ink-muted)] leading-relaxed">
-            Automate ({formatPaiseToINR(AUTOMATE_PRICE_PAISE)}) runs the pass and budget system.
-            Studio ({formatPaiseToINR(STUDIO_PRICE_PAISE)}) is a separate, optional editing
-            service for cafés that want help turning raw clips into promotional video.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-[20px]">
-          {WORKFLOW_STEPS.map((step, i) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={step.title}
-                className="rounded-[18px] border border-[var(--border)] bg-[var(--surface-raised)] p-[24px] space-y-[12px]"
-              >
-                <div className="flex items-center justify-between">
-                  <Icon className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-                  <span className="text-[12px] font-semibold text-[var(--ink-muted)] tabular-nums">
-                    0{i + 1}
-                  </span>
-                </div>
-                <h3 className="font-display text-[24px] font-normal text-[var(--ink)]">
-                  {step.title}
-                </h3>
-                <p className="text-[14px] text-[var(--ink-muted)] leading-relaxed">{step.text}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="rounded-[20px] border border-[var(--border-strong)] bg-[var(--bg)] p-[24px] sm:p-[28px] flex flex-col md:flex-row md:items-center md:justify-between gap-[20px]">
-          <div className="space-y-[6px] max-w-2xl">
-            <h3 className="font-display text-[26px] font-normal text-[var(--ink)]">
-              Pair both with Campaign Partner ({formatPaiseToINR(CAMPAIGN_PARTNER_PRICE_PAISE)})
-            </h3>
-            <p className="text-[14px] text-[var(--ink-muted)] leading-relaxed">
-              Combines Automate ({formatPaiseToINR(AUTOMATE_PRICE_PAISE)}) and Studio (
-              {formatPaiseToINR(STUDIO_PRICE_PAISE)}) for one outlet over 30 days. Exact
-              editing deliverables and turnaround are confirmed directly during your enquiry —
-              no fabricated portfolio reels or guaranteed reach claims.
+            <p className="text-[15.5px] sm:text-[16.5px] text-[#5A5D54] leading-relaxed max-w-xl">
+              Studio is a standalone editing service for independent cafés. Buy it on its own
+              or pair it with Automate under Campaign Partner — and renew either service
+              independently after 30 days.
             </p>
+            <div className="pt-[8px] flex flex-wrap items-baseline gap-x-[12px] gap-y-[4px] tabular-nums">
+              <span className="font-display text-[38px] text-[#252722] leading-none">
+                {formatPaiseToINR(STUDIO_PRICE_PAISE)}
+              </span>
+              <span className="text-[13px] text-[#5A5D54]">/ outlet · 30 days · editing only</span>
+            </div>
+            <div className="pt-[10px] flex flex-wrap gap-[12px]">
+              <Link
+                href="/pilot?plan=studio"
+                className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[46px] px-[22px] rounded-full border border-[#382F28] text-[#252722] text-[14px] font-semibold hover:bg-[#EDE9E0]"
+              >
+                Enquire about Studio
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/pilot?plan=campaign_partner"
+                className="hh-press inline-flex items-center justify-center min-h-[46px] px-[20px] rounded-full text-[14px] font-medium text-[#5A5D54] hover:text-[#252722] hh-link-underline"
+              >
+                Or combine with Automate →
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-[10px] shrink-0">
-            <Link
-              href="/pilot?plan=studio"
-              className="hh-press inline-flex items-center justify-center min-h-[46px] px-[20px] rounded-full border border-[var(--ink)] text-[var(--ink)] text-[14px] font-semibold hover:bg-[var(--surface)]"
-            >
-              Enquire about Studio
-            </Link>
-            <Link
-              href="/pilot?plan=campaign_partner"
-              className="hh-press inline-flex items-center justify-center gap-[6px] min-h-[46px] px-[20px] rounded-full bg-[var(--ink)] text-[var(--bg)] text-[14px] font-semibold hover:bg-[var(--accent)]"
-            >
-              Campaign Partner
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+
+          <div className="lg:col-span-6 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+            {STUDIO_POINTS.map((item, idx) => (
+              <div key={item.title} className="py-[22px] flex gap-[18px] items-start">
+                <span className="font-mono text-[12px] font-semibold text-[#85543C] tabular-nums pt-[3px]">
+                  0{idx + 1}
+                </span>
+                <div className="space-y-[4px]">
+                  <h3 className="text-[16px] font-semibold text-[#252722]">{item.title}</h3>
+                  <p className="text-[14.5px] text-[#5A5D54] leading-relaxed">{item.body}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

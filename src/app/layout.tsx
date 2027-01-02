@@ -1,27 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 import { brandConfig } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-const dmSans = DM_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-sans-body",
   weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["400", "500", "600"],
+  weight: ["400"],
   style: ["normal", "italic"],
   display: "swap",
 });
 
 const siteDescription =
-  "Give today’s guests a reason to come back when your café is quiet. You choose the reward and set the spending limit.";
+  "Turn quiet café afternoons into return visits. Create recurring offers, approve reward budgets in integer paise, and verify every pass once at the counter.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
       : "https://househour.vercel.app"
   ),
   title: {
-    default: `${brandConfig.name} — See you Wednesday`,
+    default: `${brandConfig.name} — Make quiet hours worth coming back for`,
     template: `%s | ${brandConfig.name}`,
   },
   description: siteDescription,
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: brandConfig.name,
-    title: `${brandConfig.name} — See you Wednesday.`,
+    title: `${brandConfig.name} — The Return Ritual`,
     description: siteDescription,
     url: "/",
     images: [
@@ -50,13 +50,13 @@ export const metadata: Metadata = {
         url: "/images/hero-table-desktop.jpg",
         width: 1280,
         height: 720,
-        alt: "Late afternoon sunlight across a worn oak café table with an iced cold coffee",
+        alt: "Late afternoon light across a warm oak café table",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${brandConfig.name} — See you Wednesday.`,
+    title: `${brandConfig.name} — Make quiet hours worth coming back for`,
     description: siteDescription,
     images: ["/images/hero-table-desktop.jpg"],
   },
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B1410",
+  themeColor: "#F3F0E9",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -78,7 +78,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content

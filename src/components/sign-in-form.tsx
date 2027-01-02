@@ -75,16 +75,16 @@ export function SignInForm({ configured, nextPath, initialError }: SignInFormPro
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="border border-[var(--border)] bg-[var(--surface-raised)] p-5 sm:p-8 rounded-sm space-y-5"
+      className="border border-[var(--border-strong)]/70 bg-[#FBFAF7] p-6 sm:p-8 rounded-[20px] space-y-5 shadow-[0_18px_40px_-30px_rgba(37,39,34,0.2)]"
     >
       {!configured && (
         <div
           role="note"
-          className="border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-ink)] p-3.5 text-xs rounded-sm leading-relaxed"
+          className="border border-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-ink)] p-3.5 text-xs rounded-xl leading-relaxed"
         >
-          <strong>Environment pending:</strong> Managed authentication is not connected to this
-          local build yet. Owner and staff sign-in activates once isolated Supabase credentials
-          are configured.
+          <strong>Environment pending:</strong> Managed authentication is not connected in this
+          environment yet. Owner and staff sign-in activates once Supabase credentials are
+          configured.
         </div>
       )}
 
@@ -113,7 +113,7 @@ export function SignInForm({ configured, nextPath, initialError }: SignInFormPro
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-sm focus:border-[var(--accent)]"
+          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-xl focus:border-[var(--accent)] focus:bg-[#FBFAF7] transition-colors"
         />
       </div>
 
@@ -140,7 +140,7 @@ export function SignInForm({ configured, nextPath, initialError }: SignInFormPro
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-sm focus:border-[var(--accent)]"
+          className="w-full min-h-[46px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--ink)] text-sm rounded-xl focus:border-[var(--accent)] focus:bg-[#FBFAF7] transition-colors"
         />
       </div>
 

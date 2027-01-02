@@ -1,13 +1,12 @@
 import { brandConfig } from "@/lib/brand";
 
 /**
- * Displays Bhumik's single-line HouseHour clock wordmark tinted cleanly
- * to the See You Wednesday palette:
- * - "light": warm paper (#F6F1E7) for photography / espresso surfaces
- * - "dark": deep espresso ink (#211B17) for warm paper surfaces
+ * Refined single-line typographic HouseHour wordmark.
+ * Prioritises Instrument Serif letterforms with a subtle clay full-stop accent —
+ * sharp at every scale from header and guest pass to loading curtain and footer.
  */
 export function BrandLogo({
-  className = "h-[20px] sm:h-[22px] w-auto",
+  className = "text-[22px] sm:text-[24px]",
   tone = "dark",
   decorative = false,
 }: {
@@ -15,20 +14,23 @@ export function BrandLogo({
   tone?: "dark" | "light";
   decorative?: boolean;
 }) {
+  const textColor = tone === "light" ? "text-[#F3F0E9]" : "text-[#252722]";
+  const dotColor = tone === "light" ? "bg-[#C7967A]" : "bg-[#AA765B]";
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src="/images/househour-logo.png"
-      alt={decorative ? "" : brandConfig.name}
+    <span
       aria-hidden={decorative || undefined}
-      width={1421}
-      height={204}
-      className={`${className} block shrink-0 object-contain select-none`}
-      style={
-        tone === "light"
-          ? { filter: "brightness(0) invert(0.95) sepia(0.08) saturate(0.45)" }
-          : { filter: "brightness(0) saturate(0%) brightness(0.15) sepia(0.15)" }
-      }
-    />
+      className={`inline-flex items-baseline font-display leading-none tracking-[-0.025em] whitespace-nowrap select-none ${textColor} ${className}`}
+    >
+      {!decorative && <span className="sr-only">{brandConfig.name}</span>}
+      <span aria-hidden="true">House</span>
+      <span aria-hidden="true" className="italic">
+        Hour
+      </span>
+      <span
+        aria-hidden="true"
+        className={`inline-block w-[0.18em] h-[0.18em] rounded-full ml-[0.08em] mb-[0.08em] shrink-0 ${dotColor}`}
+      />
+    </span>
   );
 }

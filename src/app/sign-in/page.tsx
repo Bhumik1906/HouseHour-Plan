@@ -5,6 +5,8 @@ import { SignInForm } from "@/components/sign-in-form";
 import { getSupabasePublicConfig } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Owner & Staff Sign-in",
   description: "Sign in to manage your café outlet setup or view the counter walkthrough.",
@@ -41,14 +43,14 @@ export default async function SignInPage({
   return (
     <div className="mx-auto max-w-md px-4 sm:px-6 py-12 sm:py-16">
       <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)] mb-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4F5544] mb-2">
           Authenticated workspace
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[var(--ink)]">
+        <h1 className="font-display text-4xl sm:text-5xl font-normal tracking-tight text-[#252722]">
           Owner &amp; staff sign-in
         </h1>
-        <p className="mt-2 text-sm text-[var(--ink-muted)] leading-relaxed">
-          Sign in to save your café’s setup or view your assigned counter walkthrough.
+        <p className="mt-2.5 text-sm sm:text-base text-[#5A5D54] leading-relaxed">
+          Sign in to manage your café’s quiet-hour offer, reward budget, or counter desk.
         </p>
       </div>
 

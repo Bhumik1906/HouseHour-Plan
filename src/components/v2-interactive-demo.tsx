@@ -91,7 +91,7 @@ function syncViewQueryParam(role: V2DemoRole, includeHash = false) {
     const url = new URL(window.location.href);
     url.searchParams.set("view", role);
     if (includeHash && window.location.pathname === "/") {
-      url.hash = "interactive-demo";
+      url.hash = "product";
     }
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   } catch {
@@ -120,7 +120,9 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
     const params = new URLSearchParams(window.location.search);
     const urlView = params.get("view");
     const stored = readStoredState();
-    const hasBareDemoHash = window.location.hash === "#interactive-demo" && !urlView;
+    const hasBareDemoHash =
+      (window.location.hash === "#product" || window.location.hash === "#interactive-demo") &&
+      !urlView;
 
     if (stored || isDemoRole(urlView)) {
       const base = stored ?? createInitialV2DemoState("alkapuri_roast");
@@ -133,7 +135,10 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
       queueMicrotask(() => {
         setState(hydrated);
         writeStoredState(hydrated);
-        if (isDemoRole(urlView) && window.location.hash === "#interactive-demo") {
+        if (
+          isDemoRole(urlView) &&
+          (window.location.hash === "#product" || window.location.hash === "#interactive-demo")
+        ) {
           focusDemoPanel();
         }
       });
@@ -160,7 +165,7 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
           writeStoredState(next);
           return next;
         });
-      } else if (window.location.hash === "#interactive-demo") {
+      } else if (window.location.hash === "#product" || window.location.hash === "#interactive-demo") {
         setState((prev) => {
           const next = switchDemoRole(prev, "owner");
           writeStoredState(next);
@@ -231,14 +236,24 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
   return (
     <section
       ref={sectionRef}
-      id={embedded ? "interactive-demo" : undefined}
+      id={embedded ? "product" : undefined}
       className={
         embedded
-          ? "w-full py-[48px] sm:py-[68px] bg-[var(--bg)] border-b border-[var(--border)] scroll-anchor"
+          ? "relative w-full py-[72px] sm:py-[96px] bg-[var(--bg)] border-b border-[var(--border)] scroll-anchor"
           : "w-full"
       }
     >
+      {/* Keep #interactive-demo anchor pointing cleanly to the same product simulator */}
+      {embedded && <span id="interactive-demo" className="block -mt-[88px] pt-[88px] pointer-events-none" aria-hidden="true" />}
       <div className={embedded ? "hh-container" : ""}>
+        <div className="mb-[18px] flex flex-wrap items-center justify-between gap-[10px]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--eucalyptus-deep)]">
+            Interactive Product Experience · Owner · Staff · Guest
+          </p>
+          <span className="inline-flex items-center px-[10px] py-[3px] rounded-full bg-[var(--terracotta-soft)] border border-[var(--terracotta)]/30 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--warn-ink)]">
+            Fictional sample data
+          </span>
+        </div>
         {/* Compact header synced directly to the active scenario clock */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-[16px] pb-[20px] border-b border-[var(--border)]">
           <div className="space-y-[4px]">

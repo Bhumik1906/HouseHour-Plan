@@ -3,65 +3,19 @@ import { ArrowRight } from "lucide-react";
 import { HeroSection } from "@/components/hero-section";
 import { V2InteractiveDemo } from "@/components/v2-interactive-demo";
 import { ThreeSceneStory } from "@/components/three-scene-story";
+import { BudgetEngineSection } from "@/components/budget-engine";
 import { ProductBenefits } from "@/components/product-benefits";
+import { ReportingExperience } from "@/components/reporting-experience";
 import { RoiCalculator } from "@/components/roi-calculator";
 import { SolutionsSection } from "@/components/solutions-section";
+import { MagneticWrap } from "@/components/motion-primitives";
 import {
+  PLANS,
   AUTOMATE_PRICE_PAISE,
-  CAMPAIGN_PARTNER_PRICE_PAISE,
   PRICING_FAQS,
-  STUDIO_PRICE_PAISE,
   formatPaiseToINR,
 } from "@/lib/pricing";
 import { CANONICAL_PRODUCTION_URL } from "@/lib/brand";
-
-const PRICING_TIERS = [
-  {
-    slug: "automate",
-    name: "Automate",
-    pricePaise: AUTOMATE_PRICE_PAISE,
-    subtitle: "Core pass & reward-budget platform",
-    featured: true,
-    items: [
-      "One recurring quiet-hour offer configured per outlet",
-      "Hard owner-approved spending limit and automatic IST expiry",
-      "One-handed mobile counter screen (QR + backup code)",
-      "Browser-saved guest passes — no app, login, or phone number",
-      "Weekly matched-window owner report and pass history",
-    ],
-    note: "Best if your café films and edits its own promotional content.",
-    cta: "Request Automate",
-  },
-  {
-    slug: "studio",
-    name: "Studio",
-    pricePaise: STUDIO_PRICE_PAISE,
-    subtitle: "Standalone video editing add-on",
-    featured: false,
-    items: [
-      "Editing service from raw vertical clips your café supplies",
-      "Offer dates and return terms aligned to your approved brief",
-      "Delivered ready for you to post from your own account",
-      "Available standalone — no software required",
-    ],
-    note: "Exact creative deliverables and turnaround are agreed during enquiry.",
-    cta: "Enquire about Studio",
-  },
-  {
-    slug: "campaign_partner",
-    name: "Campaign Partner",
-    pricePaise: CAMPAIGN_PARTNER_PRICE_PAISE,
-    subtitle: "Automate (₹1,499) + Studio (₹2,500)",
-    featured: false,
-    items: [
-      "Complete return-pass, budget, and reporting platform",
-      "Paired with Studio video editing under one shared brief",
-      "Renew Automate and Studio independently after 30 days",
-    ],
-    note: "Creative scope confirmed during enquiry. Café funds rewards separately.",
-    cta: "Enquire about Partner",
-  },
-] as const;
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -71,7 +25,7 @@ const structuredData = {
       name: "HouseHour",
       url: CANONICAL_PRODUCTION_URL,
       description:
-        "Return passes, capped reward budgets, and quiet-hour customer retention tools for independent cafés in Vadodara.",
+        "Controlled, time-limited return passes and owner-approved reward budgets for independent cafés in Vadodara.",
       areaServed: {
         "@type": "City",
         name: "Vadodara",
@@ -101,179 +55,212 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* 1. Full-bleed photographic table hero + mandatory 1.1s opening animation */}
+      {/* 1–2. Navigation (in layout) + Warm Editorial Hero */}
       <HeroSection />
 
-      {/* 2. Interactive Wednesday example — Owner / Staff / Guest simulator */}
+      {/* 3. Product Preview — OWNER | STAFF | GUEST interactive simulator */}
       <V2InteractiveDemo embedded />
 
-      {/* 3. Single full-bleed 4-scene story (duplicate heading eliminated) */}
+      {/* 4. How HouseHour Works — single DOM 4-step journey */}
       <ThreeSceneStory />
 
-      {/* 4. Product capabilities & counter reliability */}
+      {/* 5. The Reward Budget — interactive integer-paise invariant */}
+      <BudgetEngineSection />
+
+      {/* 6. Product Benefits — practical counter controls */}
       <ProductBenefits />
 
-      {/* 5. Live interactive ROI & reward-budget calculator (integer paise) */}
+      {/* 7. The Reporting Experience — recorded vs manual bill counts */}
+      <ReportingExperience />
+
+      {/* 8. ROI Calculator — integer-paise estimator */}
       <RoiCalculator />
 
-      {/* 6. Complementary Studio & Campaign Partner creative services */}
+      {/* 9. Studio — standalone optional editing service */}
       <SolutionsSection />
 
-      {/* 7. Transparent pricing + approved itemised 30-day receipt */}
+      {/* 10. Pricing — Automate / Studio / Campaign Partner */}
       <section
         id="pricing"
-        className="w-full py-[64px] sm:py-[92px] bg-[var(--bg)] border-b border-[var(--border)] scroll-anchor"
+        className="w-full py-[80px] sm:py-[112px] bg-[#EDE9E0] border-b border-[var(--border)] scroll-anchor"
       >
-        <div className="hh-container space-y-[40px]">
+        <div className="hh-container space-y-[44px]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-[28px] lg:gap-[40px] items-start">
             <div className="lg:col-span-6 space-y-[14px]">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-                Pricing · One outlet · 30 days
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--olive-deep)]">
+                Pricing · Per outlet · 30 days
               </p>
-              <h2 className="font-display type-section font-normal text-[var(--ink)]">
-                One quiet afternoon a week.
+              <h2 className="font-display type-section text-[#252722]">
+                Straightforward packages. <em className="italic text-[#85543C]">Separate</em> reward
+                budgets.
               </h2>
-              <p className="text-[15px] sm:text-[16px] text-[var(--ink-muted)] leading-relaxed max-w-xl">
-                Staff offer the pass after payment and confirm the qualifying order on return.
-                HouseHour enforces your approved spending cap, tracks pass status, and records
-                each redemption once. No automatic POS sync or guaranteed extra sales.
+              <p className="text-[15.5px] sm:text-[16px] text-[#5A5D54] leading-relaxed max-w-xl">
+                HouseHour charges for the service package — never by taking ownership of your
+                reward budget. Studio is optional and both services can be renewed independently.
               </p>
             </div>
 
-            {/* Approved itemised café receipt example */}
-            <div className="lg:col-span-6 relative rounded-[18px] border border-dashed border-[#BFA98B] hh-paper-card p-[22px] sm:p-[26px] space-y-[12px] shadow-[0_14px_30px_-22px_rgba(33,27,23,0.3)]">
+            <div className="lg:col-span-6 rounded-[18px] border border-dashed border-[#BFB7A8] hh-paper-card p-[24px] sm:p-[28px] space-y-[12px]">
               <div className="flex items-center justify-between gap-[8px]">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
-                  Example 30-day receipt
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4F5544]">
+                  Illustrative 30-day example
                 </p>
-                <span className="text-[11px] font-medium text-[var(--ink-muted)]">
-                  Illustrative figures
-                </span>
+                <span className="text-[11px] font-medium text-[#73756C]">Sample figures</span>
               </div>
-
               <dl className="divide-y divide-[var(--border)] text-[14px] tabular-nums">
                 <div className="py-[9px] flex justify-between gap-[12px]">
-                  <dt className="text-[var(--ink-muted)]">Automate · one outlet · 30 days</dt>
-                  <dd className="font-semibold text-[var(--ink)]">
+                  <dt className="text-[#5A5D54]">Automate · one outlet · 30 days</dt>
+                  <dd className="font-semibold text-[#252722]">
                     {formatPaiseToINR(AUTOMATE_PRICE_PAISE)}
                   </dd>
                 </div>
                 <div className="py-[9px] flex justify-between gap-[12px]">
-                  <dt className="text-[var(--ink-muted)]">40 brownies at ₹20 each</dt>
-                  <dd className="font-semibold text-[var(--ink)]">₹800</dd>
+                  <dt className="text-[#5A5D54]">40 redeemed brownies at ₹20 unit cost</dt>
+                  <dd className="font-semibold text-[#252722]">₹800</dd>
                 </div>
-                <div className="pt-[11px] flex justify-between gap-[12px] text-[16px]">
-                  <dt className="font-semibold text-[var(--ink)]">
-                    Example service fee plus rewards
-                  </dt>
-                  <dd className="font-bold text-[var(--accent)]">₹2,299</dd>
+                <div className="pt-[11px] flex justify-between gap-[12px] text-[15.5px]">
+                  <dt className="font-semibold text-[#252722]">Service fee + example rewards</dt>
+                  <dd className="font-bold text-[#252722]">₹2,299</dd>
                 </div>
               </dl>
-
-              <p className="text-[12px] text-[var(--ink-muted)] leading-relaxed pt-[6px] border-t border-[var(--border)]">
-                Your café funds its own rewards. Excludes staff and other operating costs;
-                reservations are commitments — never spending. With ₹250 staff cost (₹2,549
-                total) at ₹110 contribution per extra order before rewards, 24 extra orders
-                cover these stated costs.
+              <p className="text-[12px] text-[#5A5D54] leading-relaxed pt-[6px] border-t border-[var(--border)]">
+                Your café funds its own rewards separately. No payment is collected when
+                submitting a pilot enquiry, and enquiries never automatically enrol an outlet.
               </p>
             </div>
           </div>
 
-          {/* Three transparent packages */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-[20px] items-stretch">
-            {PRICING_TIERS.map((tier) => (
-              <div
-                key={tier.slug}
-                className={`rounded-[22px] p-[26px] sm:p-[30px] flex flex-col justify-between gap-[24px] ${
-                  tier.featured
-                    ? "border-2 border-[var(--ink)] bg-[var(--surface-raised)] shadow-[0_18px_40px_-24px_rgba(33,27,23,0.3)]"
-                    : "border border-[var(--border)] bg-[var(--surface-raised)]"
-                }`}
-              >
-                <div className="space-y-[20px]">
-                  <div className="flex flex-wrap items-start justify-between gap-[12px] pb-[18px] border-b border-[var(--border)]">
-                    <div className="min-w-0">
-                      <h3 className="font-display text-[28px] sm:text-[32px] font-normal text-[var(--ink)] leading-none">
-                        {tier.name}
-                      </h3>
-                      <p className="text-[13px] text-[var(--ink-muted)] mt-[6px]">
-                        {tier.subtitle}
-                      </p>
+            {PLANS.map((tier) => {
+              const featured = tier.slug === "automate";
+              return (
+                <div
+                  key={tier.slug}
+                  className={`rounded-[20px] p-[26px] sm:p-[32px] flex flex-col justify-between gap-[24px] ${
+                    featured
+                      ? "on-dark bg-[#252722] text-[#F3F0E9]"
+                      : "border border-[var(--border-strong)]/80 bg-[#FBFAF7] text-[#252722]"
+                  }`}
+                >
+                  <div className="space-y-[20px]">
+                    <div
+                      className={`flex flex-wrap items-start justify-between gap-[12px] pb-[18px] border-b ${
+                        featured ? "border-[rgba(243,240,233,0.14)]" : "border-[var(--border)]"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <h3 className="font-display text-[32px] font-normal leading-none">
+                          {tier.name}
+                        </h3>
+                        <p
+                          className={`text-[13px] mt-[6px] max-w-[26ch] ${
+                            featured ? "text-[#F3F0E9]/70" : "text-[#5A5D54]"
+                          }`}
+                        >
+                          {tier.summary}
+                        </p>
+                      </div>
+                      <div className="text-left shrink-0 tabular-nums">
+                        <p
+                          className={`font-display text-[36px] font-normal leading-none ${
+                            featured ? "text-[#F3F0E9]" : "text-[#252722]"
+                          }`}
+                        >
+                          {formatPaiseToINR(tier.pricePaise)}
+                        </p>
+                        <p
+                          className={`text-[11px] mt-[4px] ${
+                            featured ? "text-[#F3F0E9]/60" : "text-[#73756C]"
+                          }`}
+                        >
+                          {tier.billingCycle}
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-left min-[380px]:text-right shrink-0">
-                      <p className="font-display text-[32px] sm:text-[36px] font-normal leading-none tabular-nums text-[var(--ink)]">
-                        {formatPaiseToINR(tier.pricePaise)}
-                      </p>
-                      <p className="text-[11px] text-[var(--ink-muted)] mt-[4px]">
-                        / outlet · 30 days
-                      </p>
-                    </div>
+
+                    <ul className="space-y-[10px] text-[14px] sm:text-[14.5px]">
+                      {tier.includes.map((item) => (
+                        <li key={item} className="flex items-start gap-[10px] leading-snug">
+                          <span
+                            aria-hidden="true"
+                            className={`font-semibold shrink-0 ${
+                              featured ? "text-[#C7967A]" : "text-[#85543C]"
+                            }`}
+                          >
+                            —
+                          </span>
+                          <span className={featured ? "text-[#F3F0E9]/88" : "text-[#252722]"}>
+                            {item}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <ul className="space-y-[10px] text-[14px] sm:text-[15px] text-[var(--ink)]">
-                    {tier.items.map((item) => (
-                      <li key={item} className="flex items-start gap-[10px] leading-snug">
-                        <span aria-hidden="true" className="text-[var(--accent)] font-bold shrink-0">
-                          —
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="space-y-[12px] pt-[16px] border-t border-[var(--border)]">
-                  <Link
-                    href={`/pilot?plan=${tier.slug}`}
-                    className={`hh-press w-full inline-flex items-center justify-center gap-[8px] min-h-[48px] px-[22px] rounded-full text-[14px] font-semibold whitespace-nowrap ${
-                      tier.featured
-                        ? "bg-[var(--accent)] text-[var(--bg)] hover:bg-[var(--accent-hover)]"
-                        : "border border-[var(--ink)] text-[var(--ink)] hover:bg-[var(--surface)]"
+                  <div
+                    className={`space-y-[12px] pt-[16px] border-t ${
+                      featured ? "border-[rgba(243,240,233,0.14)]" : "border-[var(--border)]"
                     }`}
                   >
-                    {tier.cta}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <p className="text-[12px] text-[var(--ink-muted)] leading-relaxed">
-                    {tier.note} No payment is taken when you enquire.
-                  </p>
+                    <Link
+                      href={`/pilot?plan=${tier.slug}`}
+                      className={`hh-press w-full inline-flex items-center justify-center gap-[8px] min-h-[48px] px-[22px] rounded-full text-[14px] font-semibold whitespace-nowrap ${
+                        featured
+                          ? "bg-[#F3F0E9] text-[#252722] hover:bg-[#FBFAF7]"
+                          : "border border-[#382F28] text-[#252722] hover:bg-[#EDE9E0]"
+                      }`}
+                    >
+                      {tier.ctaLabel}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <p
+                      className={`text-[12px] leading-relaxed ${
+                        featured ? "text-[#F3F0E9]/62" : "text-[#5A5D54]"
+                      }`}
+                    >
+                      {tier.note} No payment when enquiring.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 8. Expanded Practical FAQ */}
+      {/* 11. FAQ */}
       <section
         id="faq"
-        className="w-full py-[64px] sm:py-[80px] bg-[var(--surface-soft)] border-b border-[var(--border)] scroll-anchor"
+        className="w-full py-[80px] sm:py-[104px] bg-[#F3F0E9] border-b border-[var(--border)] scroll-anchor"
       >
         <div className="hh-container">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-[32px] lg:gap-[48px]">
-            <div className="md:col-span-4 space-y-[8px]">
-              <h2 className="font-display text-[36px] sm:text-[42px] font-normal text-[var(--ink)] leading-[1.08]">
-                Practical answers.
+            <div className="md:col-span-4 space-y-[10px]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--olive-deep)]">
+                FAQ
+              </p>
+              <h2 className="font-display text-[38px] sm:text-[46px] font-normal text-[#252722] leading-[1.04]">
+                Plain answers, no fine print.
               </h2>
-              <p className="text-[15px] text-[var(--ink-muted)]">
-                Reward budgets, validity, duplicate scans, privacy, staff operations, auth,
-                POS limits, pricing, and cancellation.
+              <p className="text-[15px] text-[#5A5D54] leading-relaxed">
+                How budgets reserve and release, expiry timing, guest browser storage, POS
+                limits, permissions, pricing, and pausing.
               </p>
             </div>
 
             <div className="md:col-span-8 divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
               {PRICING_FAQS.map((item) => (
                 <details key={item.q} className="group py-[18px]">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-[16px] text-[16px] font-medium text-[var(--ink)] min-h-[40px]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-[16px] text-[15.5px] font-medium text-[#252722] min-h-[40px]">
                     <span>{item.q}</span>
                     <span
                       aria-hidden="true"
-                      className="text-[var(--accent)] text-[22px] leading-none shrink-0 transition-transform duration-150 group-open:rotate-45"
+                      className="text-[#85543C] text-[22px] leading-none shrink-0 transition-transform duration-150 group-open:rotate-45"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="mt-[10px] text-[15px] text-[var(--ink-muted)] leading-relaxed pr-[24px]">
+                  <p className="mt-[10px] text-[14.5px] text-[#5A5D54] leading-relaxed pr-[24px]">
                     {item.a}
                   </p>
                 </details>
@@ -283,30 +270,35 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. Quiet closing invitation */}
-      <section className="w-full py-[64px] sm:py-[84px] bg-[var(--bg)]">
-        <div className="hh-container flex flex-col md:flex-row md:items-center md:justify-between gap-[24px]">
-          <div className="space-y-[6px]">
-            <h2 className="font-display text-[34px] sm:text-[48px] font-normal text-[var(--ink)] leading-[1.06]">
-              Which afternoon is usually quiet?
+      {/* 12. Final CTA */}
+      <section className="w-full py-[84px] sm:py-[120px] bg-[#FBFAF7] text-[#252722]">
+        <div className="hh-container flex flex-col lg:flex-row lg:items-end lg:justify-between gap-[32px]">
+          <div className="space-y-[14px] max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#85543C]">
+              Pilot enquiry · Vadodara
+            </p>
+            <h2 className="font-display text-[44px] sm:text-[64px] lg:text-[74px] font-normal leading-[0.98] text-[#252722]">
+              Which afternoon is <em className="italic text-[#85543C]">usually quiet?</em>
             </h2>
-            <p className="text-[15px] text-[var(--ink-muted)]">
-              Start with one afternoon, one reward, and a clear limit.
+            <p className="text-[16px] sm:text-[18px] text-[#5A5D54] max-w-[44ch]">
+              Start with one afternoon, one reward and a clear limit.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-[12px] shrink-0">
+            <MagneticWrap>
+              <Link
+                href="/pilot?plan=automate"
+                className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[52px] px-[28px] rounded-full bg-[var(--espresso)] text-[#FBFAF7] text-[15px] font-semibold hover:bg-[#252722]"
+              >
+                Request a pilot
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </MagneticWrap>
             <Link
-              href="/pilot?plan=automate"
-              className="hh-press inline-flex items-center justify-center gap-[8px] min-h-[52px] px-[28px] rounded-full bg-[var(--accent)] text-[var(--bg)] text-[15px] font-semibold hover:bg-[var(--accent-hover)]"
+              href="/#product"
+              className="hh-press inline-flex items-center justify-center min-h-[52px] px-[22px] rounded-full border border-[#C2B9AA] text-[#252722] text-[15px] font-medium hover:border-[#382F28]"
             >
-              Request a pilot
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/#interactive-demo"
-              className="hh-press inline-flex items-center justify-center min-h-[52px] px-[22px] rounded-full border border-[var(--ink)] text-[var(--ink)] text-[15px] font-medium hover:bg-[var(--surface)]"
-            >
-              Try a Wednesday
+              Explore the demo
             </Link>
           </div>
         </div>

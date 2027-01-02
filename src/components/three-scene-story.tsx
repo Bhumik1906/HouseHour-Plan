@@ -1,139 +1,151 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Receipt } from "lucide-react";
 
 const STORY_SCENES = [
   {
-    id: "monday",
+    id: "first-visit",
     num: "01",
-    time: "Monday, 4:15 pm",
-    caption: "A paid receipt curls out. A hand slips the pass beside it.",
+    eyebrow: "The First Purchase",
+    time: "Initial visit",
+    title: "Staff confirm the initial paid purchase and create an invitation.",
+    caption:
+      "After payment at the counter, staff tap once to generate a unique, single-use invitation. Nothing is reserved from your reward budget until the guest claims it.",
     image: "/images/story-scene-1.webp",
     imageAlt:
-      "Empty espresso cup, faint coffee ring, and blank curled receipt strip on the worn oak café table in late-afternoon sunlight",
+      "Empty espresso cup and blank paper receipt strip on a warm oak café table",
   },
   {
-    id: "wednesday",
+    id: "invitation",
     num: "02",
-    time: "Wednesday, 2:40 pm",
-    caption: "Two cold coffees enter. The saved pass opens on a phone.",
+    eyebrow: "The Invitation",
+    time: "90-second claim window",
+    title: "The guest claims the invitation within 90 seconds and saves a return pass.",
+    caption:
+      "The saved pass is valid for your configured future quiet-hour window — not just 90 seconds. Its reward unit cost is reserved atomically against your approved budget.",
     image: "/images/story-scene-2.webp",
     imageAlt:
-      "Two fluted clear glasses of iced cold coffee on dark stoneware saucers in diagonal afternoon light",
+      "Two glasses of iced cold coffee on dark stoneware saucers in afternoon window light",
   },
   {
-    id: "counter",
+    id: "return",
     num: "03",
-    time: "At the counter",
-    caption: "Staff confirm the order. A brownie lands. The pass is stamped Used.",
+    eyebrow: "The Return",
+    time: "Quiet-hour window",
+    title: "The guest returns during the quiet hour and staff validate the order.",
+    caption:
+      "Staff scan the QR code or enter the backup code, confirm the qualifying paid purchase manually, and mark the pass redeemed. Duplicate scans are blocked.",
     image: "/images/story-scene-3.webp",
-    imageAlt:
-      "Close sunlit view of two cold coffees on the oak table beside the counter",
+    imageAlt: "Close sunlit view of two cold coffees on the oak table beside the counter",
   },
   {
-    id: "owner",
+    id: "ledger",
     num: "04",
-    time: "Owner’s view",
-    caption: "The receipt straightens into the ledger. ₹20 moves from reserved to spent.",
+    eyebrow: "The Ledger",
+    time: "Instant accounting",
+    title: "The system records the redemption and updates the reward budget.",
+    caption:
+      "The reserved reward moves into spent once. If a saved pass expires unused after the window closes, its reservation releases back to available automatically.",
     image: "/images/story-scene-4-oak.webp",
-    imageAlt: "Quiet sunlit oak table grain beneath the owner receipt summary",
+    imageAlt: "Quiet sunlit oak grain behind the owner receipt ledger",
   },
 ] as const;
 
 type SceneId = (typeof STORY_SCENES)[number]["id"];
 
-function ScenePassArtifact({ sceneId }: { sceneId: SceneId }) {
-  if (sceneId === "monday") {
+function StageArtifact({ sceneId }: { sceneId: SceneId }) {
+  if (sceneId === "first-visit") {
     return (
-      <div className="hh-paper-card w-full max-w-[320px] rounded-[18px] border border-[#C9B99F] p-[20px] text-[var(--ink)] shadow-[0_24px_48px_-14px_rgba(27,20,16,0.52)] -rotate-[2.5deg]">
-        <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
-          <span>Invited · Mon 4:15 pm</span>
-          <span className="text-[var(--ink-muted)]">Sample</span>
+      <div className="w-full max-w-[276px] hh-receipt-edge bg-[#FBFAF7] text-[#252722] rounded-t-[8px] px-[22px] pt-[20px] pb-[24px] shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)] -rotate-[1.5deg]">
+        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#5A5D54]">
+          Initial bill · Sample
+        </p>
+        <div className="border-t border-dashed border-[#C2B9AA] my-[10px]" />
+        <dl className="space-y-[5px] font-mono text-[12px] tabular-nums">
+          <div className="flex justify-between">
+            <dt>2× Cold coffee</dt>
+            <dd>₹360</dd>
+          </div>
+          <div className="flex justify-between text-[#5A5D54]">
+            <dt>Payment confirmed</dt>
+            <dd>PAID</dd>
+          </div>
+        </dl>
+        <div className="border-t border-dashed border-[#C2B9AA] mt-[12px] pt-[10px] text-[11.5px] font-semibold text-[#4F5544]">
+          Single-use invite ready (90s)
         </div>
-        <p className="font-display text-[24px] leading-[1.1] mt-[10px]">
-          Two cold coffees.
+      </div>
+    );
+  }
+
+  if (sceneId === "invitation") {
+    return (
+      <div className="w-full max-w-[330px] hh-glass-dark rounded-[20px] p-[24px] text-[#F3F0E9] rotate-[1deg]">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="px-[10px] py-[3px] rounded-full bg-[#777D69]/28 border border-[#B8C0A8]/35 font-semibold text-[#D6DCCB] tabular-nums">
+            Wed · 2–5 pm IST
+          </span>
+          <span className="text-[#F3F0E9]/62 uppercase tracking-[0.08em]">Browser-saved</span>
+        </div>
+        <p className="font-display text-[30px] leading-[1.08] mt-[14px]">
+          One mini brownie
           <br />
-          One mini brownie on us.
+          <em className="italic text-[#D8AE96]">with two cold coffees.</em>
         </p>
-        <div className="border-t border-dashed border-[#BFA98B] my-[12px]" />
-        <p className="text-[12px] text-[var(--ink-muted)] tabular-nums">
-          Valid Wed 6 Jan · 2–5 pm IST
-        </p>
-      </div>
-    );
-  }
-
-  if (sceneId === "wednesday") {
-    return (
-      <div className="w-full max-w-[270px] rounded-[28px] bg-[#1B1410] p-[8px] shadow-[0_28px_56px_-18px_rgba(27,20,16,0.68)] rotate-[1.8deg]">
-        <div className="hh-paper-card rounded-[22px] p-[18px] text-[var(--ink)] space-y-[12px]">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-[var(--accent)]">Alkapuri Roast House</span>
-            <span className="px-[8px] py-[2px] rounded-full bg-[var(--jade-soft)] text-[var(--jade)] font-semibold">
-              Valid now
-            </span>
-          </div>
-          <div>
-            <p className="font-display text-[24px] leading-tight">one mini brownie</p>
-            <p className="text-[12px] text-[var(--ink-muted)]">with two cold coffees</p>
-          </div>
-          <div className="border-t border-dashed border-[#BFA98B]" />
-          <div className="rounded-[10px] bg-white border border-[#D8CDBC] p-[10px] text-center">
-            <p className="font-mono text-[14px] font-bold tracking-[0.14em] text-[var(--ink)]">
-              SAMPLE-ALKA
-            </p>
-          </div>
+        <div className="border-t border-dashed border-[rgba(243,240,233,0.22)] my-[14px]" />
+        <div className="rounded-[10px] bg-[#FBFAF7] text-[#252722] py-[10px] text-center font-mono text-[13.5px] font-bold tracking-[0.16em]">
+          SAMPLE-ALKA
         </div>
       </div>
     );
   }
 
-  if (sceneId === "counter") {
+  if (sceneId === "return") {
     return (
-      <div className="relative hh-paper-card w-full max-w-[320px] rounded-[18px] border border-[#C9B99F] p-[22px] text-[var(--ink)] shadow-[0_24px_48px_-14px_rgba(27,20,16,0.52)] -rotate-[1.2deg]">
+      <div className="relative w-full max-w-[330px] bg-[#FBFAF7] text-[#252722] rounded-[18px] p-[24px] shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)] -rotate-[0.8deg]">
         <span
           aria-hidden="true"
-          className="absolute top-[14px] right-[14px] px-[12px] py-[3px] border-2 border-[var(--accent)] text-[var(--accent)] text-[12px] font-bold uppercase tracking-[0.14em] rounded-[4px] -rotate-[10deg]"
+          className="absolute top-[16px] right-[16px] px-[10px] py-[3px] border-2 border-[#4F5544] text-[#4F5544] font-mono text-[11px] font-bold uppercase tracking-[0.14em] rounded-[4px] -rotate-[8deg]"
         >
           Used
         </span>
-        <div className="inline-flex items-center gap-[6px] text-[12px] font-semibold text-[var(--jade)]">
+        <div className="inline-flex items-center gap-[6px] text-[12px] font-semibold text-[#4F5544]">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          Order confirmed
+          Qualifying order confirmed
         </div>
-        <p className="font-display text-[28px] leading-tight mt-[8px]">
+        <p className="font-display text-[30px] leading-[1.08] mt-[10px]">
           Serve one mini brownie.
         </p>
-        <div className="border-t border-dashed border-[#BFA98B] my-[12px]" />
-        <p className="text-[12px] text-[var(--ink-muted)] tabular-nums">
-          Wed 6 Jan · 2:41 pm IST · Alkapuri (sample)
+        <div className="border-t border-dashed border-[#C2B9AA] my-[14px]" />
+        <p className="font-mono text-[11.5px] text-[#5A5D54] tabular-nums">
+          Redeemed once · Backup code retired
         </p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-[350px] rounded-[16px] bg-[#FCF9F2] border border-[#C9B99F] p-[22px] text-[var(--ink)] shadow-[0_24px_52px_-16px_rgba(27,20,16,0.55)]">
-      <div className="flex items-center justify-between text-[12px] font-semibold text-[var(--ink-muted)] pb-[12px] border-b border-dashed border-[#BFA98B]">
-        <span className="inline-flex items-center gap-[6px] text-[var(--ink)]">
-          <Receipt className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-          Owner summary
+    <div className="w-full max-w-[356px] hh-glass-dark rounded-[20px] p-[24px] text-[#F3F0E9] space-y-[14px]">
+      <div className="flex items-center justify-between pb-[12px] border-b border-[rgba(243,240,233,0.14)] text-[12px]">
+        <span className="inline-flex items-center gap-[6px] font-semibold">
+          <Receipt className="h-4 w-4 text-[#C7967A]" aria-hidden="true" />
+          Owner ledger · Illustrative
         </span>
-        <span className="tabular-nums">Wed 6 Jan</span>
+        <span className="text-[#F3F0E9]/60 tabular-nums">Integer paise</span>
       </div>
-      <dl className="divide-y divide-[var(--border)] text-[14px] tabular-nums pt-[4px]">
+      <dl className="divide-y divide-[rgba(243,240,233,0.12)] text-[14px] tabular-nums">
         <div className="py-[10px] flex justify-between">
-          <dt className="text-[var(--ink-muted)]">Spent</dt>
-          <dd className="font-semibold text-[var(--jade)]">₹800 → ₹820</dd>
+          <dt className="text-[#F3F0E9]/70">Spent</dt>
+          <dd className="font-semibold text-[#F3F0E9]">₹800 → ₹820</dd>
         </div>
         <div className="py-[10px] flex justify-between">
-          <dt className="text-[var(--ink-muted)]">Reserved</dt>
-          <dd className="font-semibold text-[var(--accent)]">₹300 → ₹280</dd>
+          <dt className="text-[#F3F0E9]/70">Reserved</dt>
+          <dd className="font-semibold text-[#D8AE96]">₹300 → ₹280</dd>
         </div>
         <div className="py-[10px] flex justify-between">
-          <dt className="text-[var(--ink-muted)]">Available</dt>
-          <dd className="font-semibold text-[var(--ink)]">₹100 unchanged</dd>
+          <dt className="text-[#F3F0E9]/70">Available</dt>
+          <dd className="font-semibold text-[#B8C0A8]">₹100 unchanged</dd>
         </div>
       </dl>
     </div>
@@ -141,277 +153,148 @@ function ScenePassArtifact({ sceneId }: { sceneId: SceneId }) {
 }
 
 /**
- * Full-bleed four-scene editorial story sharing one worn oak table.
- *
- * - Wide, tall screens (≥1024×680) with normal motion: scoped GSAP ScrollTrigger
- *   pins cleanly for positive horizontal travel across the 4 scenes.
- * - Single source of truth for progress, scene index, Prev/Next, and tabs.
- * - Phones, short screens, reduced motion, or no JS: clean vertical stack in order.
+ * Four-stage How HouseHour Works section.
+ * Zero giant pin-spacer scroll voids!
+ * Single semantic DOM list: interactive 4-step editorial stage on desktop,
+ * natural crisp sequential list on mobile.
  */
 export function ThreeSceneStory() {
-  const pinSectionRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktopHorizontal, setIsDesktopHorizontal] = useState(false);
-
-  // Store ScrollTrigger instance ref for programmatic Prev/Next / tab sync
-  const scrollToSceneRef = useRef<((index: number) => void) | null>(null);
-
-  useEffect(() => {
-    const check = () => {
-      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      setIsDesktopHorizontal(
-        !reduced && window.innerWidth >= 1024 && window.innerHeight >= 680
-      );
-    };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  useEffect(() => {
-    if (!isDesktopHorizontal || !pinSectionRef.current || !trackRef.current) {
-      scrollToSceneRef.current = null;
-      return;
-    }
-
-    let ctx: { revert: () => void } | null = null;
-    let cancelled = false;
-
-    const setup = async () => {
-      try {
-        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
-        if (cancelled || !pinSectionRef.current || !trackRef.current) return;
-
-        gsap.registerPlugin(ScrollTrigger);
-
-        ctx = gsap.context(() => {
-          const track = trackRef.current!;
-          const totalTravel = Math.max(0, track.scrollWidth - track.parentElement!.clientWidth);
-          if (totalTravel <= 10) return;
-
-          const tween = gsap.to(track, {
-            x: -totalTravel,
-            ease: "none",
-            scrollTrigger: {
-              trigger: pinSectionRef.current!,
-              start: "top top",
-              end: () => `+=${totalTravel}`,
-              pin: true,
-              scrub: 0.15,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                const idx = Math.round(self.progress * (STORY_SCENES.length - 1));
-                setActiveIndex(Math.max(0, Math.min(STORY_SCENES.length - 1, idx)));
-              },
-            },
-          });
-
-          const st = tween.scrollTrigger;
-          scrollToSceneRef.current = (index: number) => {
-            const clamped = Math.max(0, Math.min(STORY_SCENES.length - 1, index));
-            setActiveIndex(clamped);
-            if (!st) return;
-            const targetProgress = clamped / (STORY_SCENES.length - 1);
-            const targetY = st.start + (st.end - st.start) * targetProgress;
-            window.scrollTo({ top: targetY, behavior: "instant" as ScrollBehavior });
-          };
-        }, pinSectionRef);
-      } catch {
-        // Leave usable button-driven track if GSAP fails to load
-      }
-    };
-
-    void setup();
-
-    return () => {
-      cancelled = true;
-      scrollToSceneRef.current = null;
-      ctx?.revert();
-    };
-  }, [isDesktopHorizontal]);
-
-  const goToScene = useCallback((idx: number) => {
-    const clamped = Math.max(0, Math.min(STORY_SCENES.length - 1, idx));
-    setActiveIndex(clamped);
-    if (scrollToSceneRef.current) {
-      scrollToSceneRef.current(clamped);
-    }
-  }, []);
+  const active = STORY_SCENES[activeIndex] ?? STORY_SCENES[0];
 
   return (
     <section
       id="how-it-works"
-      aria-label="How one Wednesday pass works"
-      className="w-full bg-[#1B1410] text-[var(--hero-cream)] scroll-anchor"
+      aria-label="How HouseHour works"
+      className="on-dark w-full bg-[#252722] text-[#F3F0E9] py-[72px] sm:py-[104px] scroll-anchor"
     >
-      {/* Single semantic heading rendered ONCE — never duplicated between desktop & mobile */}
-      <div className="hh-container pt-[56px] sm:pt-[72px] lg:pt-[84px] pb-[16px] flex flex-wrap items-end justify-between gap-[16px]">
-        <div className="space-y-[4px]">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--brass)]">
-            How it works
-          </p>
-          <h2 className="font-display text-[32px] sm:text-[40px] xl:text-[46px] font-normal leading-none text-[#F6F1E7]">
-            One pass, start to finish.
-          </h2>
-        </div>
-
-        <a
-          href="#pricing"
-          className="hh-link-underline text-[13px] font-medium text-[var(--brass)] hover:text-[#F6F1E7] shrink-0"
-        >
-          Skip to pricing
-        </a>
-      </div>
-
-      {/* Desktop pinned full-bleed horizontal chapter (≥1024×680 normal motion) */}
-      <div
-        ref={pinSectionRef}
-        className="hidden lg:flex flex-col justify-between h-[calc(100svh-80px)] max-h-[820px] min-h-[600px] overflow-hidden relative"
-      >
-        {/* Step counter & arrows */}
-        <div className="hh-container relative z-20 pt-[12px] pb-[12px] flex items-center justify-end gap-[12px]">
-          <span
-            className="text-[14px] font-semibold tabular-nums text-[var(--brass)]"
-            aria-live="polite"
-          >
-            0{activeIndex + 1} / 0{STORY_SCENES.length}
-          </span>
-          <button
-            type="button"
-            aria-label="Previous scene"
-            onClick={() => goToScene(activeIndex - 1)}
-            disabled={activeIndex === 0}
-            className="hh-press inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border border-[#F6F1E7]/30 text-[#F6F1E7] hover:bg-white/10 disabled:opacity-35"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next scene"
-            onClick={() => goToScene(activeIndex + 1)}
-            disabled={activeIndex === STORY_SCENES.length - 1}
-            className="hh-press inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border border-[#F6F1E7]/30 text-[#F6F1E7] hover:bg-white/10 disabled:opacity-35"
-          >
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Full-bleed horizontal track */}
-        <div className="flex-1 w-full overflow-hidden relative">
-          <div
-            ref={trackRef}
-            data-story-track
-            data-scene-index={activeIndex}
-            className="flex h-full w-full"
-          >
-            {STORY_SCENES.map((scene) => (
-              <article
-                key={scene.id}
-                className="relative w-full h-full shrink-0 flex items-center"
-              >
-                {/* Shared oak table background photograph */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={scene.image}
-                  alt={scene.imageAlt}
-                  width={1280}
-                  height={720}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(90deg, rgba(27,20,16,0.78) 0%, rgba(27,20,16,0.45) 45%, rgba(27,20,16,0.68) 100%)",
-                  }}
-                />
-
-                <div className="hh-container relative z-10 grid grid-cols-12 gap-[32px] items-center">
-                  <div className="col-span-6 space-y-[14px]">
-                    <p className="text-[13px] font-semibold tracking-[0.04em] text-[var(--brass)] tabular-nums">
-                      {scene.num} · {scene.time}
-                    </p>
-                    <h3 className="font-display text-[42px] xl:text-[54px] font-normal leading-[1.06] text-[#F6F1E7] drop-shadow-[0_2px_18px_rgba(27,20,16,0.5)]">
-                      {scene.caption}
-                    </h3>
-                  </div>
-
-                  <div className="col-span-6 flex justify-end">
-                    <ScenePassArtifact sceneId={scene.id} />
-                  </div>
-                </div>
-              </article>
-            ))}
+      <div className="hh-container space-y-[44px]">
+        {/* Header row */}
+        <div className="flex flex-wrap items-end justify-between gap-[16px]">
+          <div className="space-y-[8px]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C7967A]">
+              How HouseHour works
+            </p>
+            <h2 className="font-display text-[36px] sm:text-[48px] xl:text-[56px] font-normal leading-[1.02] text-[#F3F0E9]">
+              Four steps, from bill to ledger.
+            </h2>
+          </div>
+          <div className="hidden lg:flex items-center gap-[10px]">
+            <span
+              className="font-mono text-[12.5px] font-semibold tabular-nums text-[#C7967A] mr-[4px]"
+              aria-live="polite"
+            >
+              0{activeIndex + 1} / 0{STORY_SCENES.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Previous step"
+              onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+              disabled={activeIndex === 0}
+              className="hh-press inline-flex items-center justify-center h-[38px] w-[38px] rounded-full border border-[rgba(243,240,233,0.26)] text-[#F3F0E9] hover:border-[#F3F0E9] disabled:opacity-30"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next step"
+              onClick={() => setActiveIndex((i) => Math.min(STORY_SCENES.length - 1, i + 1))}
+              disabled={activeIndex === STORY_SCENES.length - 1}
+              className="hh-press inline-flex items-center justify-center h-[38px] w-[38px] rounded-full border border-[rgba(243,240,233,0.26)] text-[#F3F0E9] hover:border-[#F3F0E9] disabled:opacity-30"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        {/* Bottom scene selector dots */}
-        <div
-          className="hh-container relative z-20 py-[20px] flex items-center justify-center gap-[8px]"
-          role="tablist"
-          aria-label="Story scenes"
-        >
-          {STORY_SCENES.map((scene, idx) => (
-            <button
-              key={scene.id}
-              type="button"
-              role="tab"
-              aria-selected={activeIndex === idx}
-              onClick={() => goToScene(idx)}
-              className={`hh-press min-h-[36px] px-[16px] rounded-full text-[13px] font-medium transition-colors ${
-                activeIndex === idx
-                  ? "bg-[#F6F1E7] text-[#211B17]"
-                  : "text-[#F6F1E7]/75 hover:text-[#F6F1E7] hover:bg-white/10"
-              }`}
-            >
-              {scene.time}
-            </button>
-          ))}
-        </div>
-      </div>
+        {/* Single semantic 4-step list — clickable rail on desktop, clean sequential cards on mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[28px] lg:gap-[36px] items-stretch">
+          <div className="lg:col-span-5 divide-y divide-[rgba(243,240,233,0.12)] border-t border-b border-[rgba(243,240,233,0.12)]">
+            {STORY_SCENES.map((scene, idx) => {
+              const selected = idx === activeIndex;
+              return (
+                <article
+                  key={scene.id}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`py-[20px] lg:py-[22px] lg:px-[18px] lg:cursor-pointer transition-colors ${
+                    selected
+                      ? "lg:bg-[rgba(243,240,233,0.06)]"
+                      : "lg:hover:bg-[rgba(243,240,233,0.03)]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setActiveIndex(idx)}
+                    className="w-full text-left flex gap-[14px] items-start"
+                  >
+                    <span
+                      className={`font-mono text-[12px] font-semibold tabular-nums pt-[3px] shrink-0 ${
+                        selected ? "text-[#C7967A]" : "text-[#F3F0E9]/45"
+                      }`}
+                    >
+                      {scene.num}
+                    </span>
+                    <div className="space-y-[4px] min-w-0">
+                      <p
+                        className={`text-[10.5px] font-semibold uppercase tracking-[0.12em] ${
+                          selected ? "text-[#C7967A]" : "text-[#F3F0E9]/50"
+                        }`}
+                      >
+                        {scene.eyebrow} · {scene.time}
+                      </p>
+                      <h3
+                        className={`font-display text-[22px] sm:text-[24px] leading-[1.16] ${
+                          selected ? "text-[#F3F0E9]" : "lg:text-[#F3F0E9]/78 text-[#F3F0E9]"
+                        }`}
+                      >
+                        {scene.title}
+                      </h3>
+                      <p
+                        className={`text-[13.5px] leading-relaxed pt-[2px] ${
+                          selected ? "text-[#F3F0E9]/76" : "lg:hidden text-[#F3F0E9]/72"
+                        }`}
+                      >
+                        {scene.caption}
+                      </p>
+                    </div>
+                  </button>
+                  {/* Inline artifact on mobile only */}
+                  <div className="lg:hidden mt-[18px] flex justify-center">
+                    <StageArtifact sceneId={scene.id} />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
 
-      {/* Mobile, tablet, short-window & reduced-motion vertical editorial sequence */}
-      <div className="lg:hidden pb-[56px] sm:pb-[72px] pt-[12px] space-y-[24px]">
-        <div className="space-y-[24px]">
-          {STORY_SCENES.map((scene) => (
-            <article key={scene.id} className="relative overflow-hidden">
-              <div className="relative h-[220px] sm:h-[280px] w-full">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={scene.image}
-                  alt={scene.imageAlt}
-                  width={1280}
-                  height={720}
-                  loading="lazy"
-                  className="w-full h-full object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#1B1410] via-[#1B1410]/25 to-transparent"
-                />
-              </div>
-
-              <div className="hh-container -mt-[40px] relative z-10 pb-[28px] space-y-[20px]">
-                <div className="space-y-[6px]">
-                  <p className="text-[12px] font-semibold tracking-[0.04em] text-[var(--brass)] tabular-nums">
-                    {scene.num} · {scene.time}
-                  </p>
-                  <h3 className="font-display text-[28px] sm:text-[34px] font-normal leading-[1.08] text-[#F6F1E7]">
-                    {scene.caption}
-                  </h3>
-                </div>
-                <div className="flex justify-center sm:justify-start">
-                  <ScenePassArtifact sceneId={scene.id} />
-                </div>
-              </div>
-            </article>
-          ))}
+          {/* Desktop active visual stage */}
+          <div className="hidden lg:flex lg:col-span-7 relative rounded-[22px] overflow-hidden border border-[rgba(243,240,233,0.14)] min-h-[430px] items-center justify-center p-[40px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={active.image}
+              src={active.image}
+              alt={active.imageAlt}
+              width={1280}
+              height={720}
+              loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-42 saturate-[0.7] hh-tab-enter"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(155deg, rgba(37,39,34,0.82) 0%, rgba(37,39,34,0.56) 55%, rgba(37,39,34,0.84) 100%)",
+              }}
+            />
+            <div key={active.id} className="relative z-10 w-full flex flex-col items-center gap-[20px] hh-tab-enter">
+              <StageArtifact sceneId={active.id} />
+              <p className="text-[12.5px] text-[#F3F0E9]/82 text-center max-w-md bg-[#252722]/75 px-[14px] py-[6px] rounded-full border border-[rgba(243,240,233,0.12)] tabular-nums">
+                {active.num} — {active.eyebrow} · {active.time}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
