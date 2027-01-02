@@ -41,13 +41,13 @@ export function BudgetBar({
       <div
         role="img"
         aria-label={`Budget bar: ${formatPaiseToINR(spentPaise)} spent, ${formatPaiseToINR(reservedPaise)} reserved, ${formatPaiseToINR(availablePaise)} available out of ${formatPaiseToINR(safeCap)}`}
-        className="w-full h-3.5 rounded-full bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex"
+        className="w-full h-4 rounded-full bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex p-[2px] gap-[2px]"
       >
         {spentPct > 0 && (
-          <div style={{ width: `${spentPct}%` }} className="bg-[var(--ink)] h-full" />
+          <div style={{ width: `${spentPct}%` }} className="bg-[var(--ink)] h-full rounded-l-full transition-all duration-500" />
         )}
         {reservedPct > 0 && (
-          <div style={{ width: `${reservedPct}%` }} className="bg-[var(--accent)] h-full" />
+          <div style={{ width: `${reservedPct}%` }} className="bg-[var(--brass)] h-full transition-all duration-500" />
         )}
       </div>
 

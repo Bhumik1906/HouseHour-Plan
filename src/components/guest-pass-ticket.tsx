@@ -109,7 +109,7 @@ export function GuestPassTicket({ passId }: { passId: string }) {
     return (
       <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center px-5">
         <div className="max-w-sm text-center space-y-3">
-          <BrandLogo tone="dark" className="h-[18px] w-auto mx-auto mb-2" />
+          <BrandLogo tone="dark" className="text-[20px] mx-auto mb-2" />
           <h1 className="font-display text-3xl text-[var(--ink)]">Pass not found here</h1>
           <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
             Passes are stored directly in the browser where you saved them. If you switched
@@ -126,10 +126,10 @@ export function GuestPassTicket({ passId }: { passId: string }) {
     <div className="min-h-screen bg-[var(--bg)] px-5 py-10 flex items-center justify-center">
       <div className="w-full max-w-sm space-y-5">
         {/* Warm printed return pass ticket — zero owner links or accounting text */}
-        <article className="hh-paper-card text-[var(--ink)] rounded-[24px] overflow-hidden border border-[#C9B99F] shadow-[0_20px_42px_-18px_rgba(33,27,23,0.3)]">
+        <article className="hh-paper-card text-[var(--ink)] rounded-[28px] overflow-hidden border border-[var(--border-strong)] shadow-[0_26px_54px_-24px_rgba(37,39,34,0.28)]">
           <div className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <BrandLogo tone="dark" className="h-[15px] w-auto opacity-90" decorative />
+              <BrandLogo tone="dark" className="text-[18px] opacity-95" decorative />
               <span
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
                   statusCode === "valid_now"

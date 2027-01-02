@@ -610,7 +610,7 @@ export function V2InteractiveDemo({ embedded = false }: { embedded?: boolean }) 
                 {/* Brass cup-ring accent */}
                 <div className="p-[24px] sm:p-[28px] space-y-[16px]">
                   <div className="flex items-center justify-between gap-[12px]">
-                    <BrandLogo tone="dark" className="h-[15px] w-auto opacity-90" decorative />
+                    <BrandLogo tone="dark" className="text-[17px] opacity-95" decorative />
                     <span
                       className={`text-[12px] font-semibold px-[10px] py-[4px] rounded-full ${
                         isRedeemed

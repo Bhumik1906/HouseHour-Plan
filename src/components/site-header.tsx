@@ -27,11 +27,17 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [readPct, setReadPct] = useState(0);
 
   const isHome = pathname === "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setReadPct(Math.min(100, Math.round((y / max) * 100)));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -141,6 +147,17 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+      )}
+      {isHome && (
+        <div
+          aria-hidden="true"
+          className="h-[1.5px] w-full bg-transparent pointer-events-none"
+        >
+          <div
+            className="h-full bg-[#A87153] transition-[width] duration-75 ease-out"
+            style={{ width: `${readPct}%` }}
+          />
+        </div>
       )}
     </header>
   );

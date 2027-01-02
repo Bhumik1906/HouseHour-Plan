@@ -179,19 +179,19 @@ export default async function AppHomePage() {
             <>
               <Link
                 href="/app/passes"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+                className="hh-press inline-flex items-center gap-1.5 min-h-[42px] px-4 border border-[var(--border-strong)] bg-[#FBFAF7] text-sm font-medium text-[var(--ink)] rounded-full hover:bg-[var(--surface)]"
               >
                 Passes
               </Link>
               <Link
                 href="/app/staff"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+                className="hh-press inline-flex items-center gap-1.5 min-h-[42px] px-4 border border-[var(--border-strong)] bg-[#FBFAF7] text-sm font-medium text-[var(--ink)] rounded-full hover:bg-[var(--surface)]"
               >
                 Staff
               </Link>
               <Link
                 href="/app/reports"
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--ink)] text-sm font-semibold text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+                className="hh-press inline-flex items-center gap-1.5 min-h-[42px] px-4 border border-[var(--ink)] bg-[#FBFAF7] text-sm font-semibold text-[var(--ink)] rounded-full hover:bg-[var(--surface)]"
               >
                 <BarChart3 className="h-4 w-4" aria-hidden="true" />
                 Reports
@@ -201,7 +201,7 @@ export default async function AppHomePage() {
           {activeMembership?.outlet && (
             <Link
               href="/app/counter"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm hover:bg-[var(--accent-hover)]"
+              className="hh-press inline-flex items-center gap-1.5 min-h-[42px] px-5 bg-[#252722] text-[#FBFAF7] text-sm font-semibold rounded-full hover:bg-[#3B3028]"
             >
               <QrCode className="h-4 w-4" aria-hidden="true" />
               Open counter
@@ -210,7 +210,7 @@ export default async function AppHomePage() {
           <form action="/auth/sign-out" method="post">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-4 border border-[var(--border-strong)] text-sm font-medium text-[var(--ink)] rounded-sm hover:bg-[var(--surface)]"
+              className="hh-press inline-flex items-center gap-1.5 min-h-[42px] px-4 border border-[var(--border-strong)] bg-[#FBFAF7] text-sm font-medium text-[var(--ink)] rounded-full hover:bg-[var(--surface)]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign out
@@ -326,7 +326,7 @@ export default async function AppHomePage() {
               </div>
 
               {/* RIGHT: Single authoritative budget panel */}
-              <div className="lg:col-span-5 bg-[var(--surface-raised)] border border-[var(--border)] p-6 rounded-sm flex flex-col justify-between">
+              <div className="lg:col-span-5 bg-[#FBFAF7] border border-[var(--border-strong)]/70 p-6 rounded-[22px] flex flex-col justify-between shadow-[0_18px_40px_-30px_rgba(37,39,34,0.2)]">
                 <BudgetBar
                   capPaise={Number(fundingPeriod?.budget_cap_paise ?? 0)}
                   spentPaise={Number(fundingPeriod?.spent_paise ?? 0)}
@@ -342,7 +342,7 @@ export default async function AppHomePage() {
           )}
 
           {/* Compact latest-week report summary (owner-only) */}
-          <div className="bg-[var(--surface-soft)] border border-[var(--border)] p-5 rounded-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="bg-[#FBFAF7] border border-[var(--border-strong)]/70 p-6 rounded-[20px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-[0_14px_30px_-24px_rgba(37,39,34,0.16)]">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[var(--clay)]">
                 {latestReport

@@ -305,14 +305,16 @@ export function CounterConsole({ outletName }: { outletName: string }) {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
       {/* Focused counter top bar — zero marketing links, zero owner financials */}
-      <header className="border-b border-[var(--border)] bg-[var(--bg)] px-5 h-16 flex items-center justify-between gap-3">
+      <header className="border-b border-[var(--border)] bg-[#FBFAF7] px-5 h-16 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-[var(--ink-muted)]">Staff counter</p>
-          <p className="font-display text-lg leading-tight text-[var(--ink)]">{outletName}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+            Staff counter
+          </p>
+          <p className="font-display text-xl leading-tight text-[var(--ink)]">{outletName}</p>
         </div>
         <Link
           href="/app"
-          className="inline-flex items-center gap-1.5 min-h-[42px] px-3 text-xs font-semibold border border-[var(--border-strong)] rounded-sm hover:bg-[var(--surface)]"
+          className="hh-press inline-flex items-center gap-1.5 min-h-[40px] px-4 text-xs font-semibold border border-[var(--border-strong)] rounded-full hover:bg-[var(--surface)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Exit
@@ -521,7 +523,7 @@ export function CounterConsole({ outletName }: { outletName: string }) {
 
             {redeemState.kind === "idle" && !lookup && (
               <>
-                <div className="border border-[var(--border)] bg-[var(--surface-raised)] p-4 rounded-sm space-y-3">
+                <div className="border border-[var(--border-strong)]/80 bg-[#FBFAF7] p-5 rounded-[20px] space-y-3 shadow-[0_14px_30px_-24px_rgba(37,39,34,0.2)]">
                   {cameraActive ? (
                     <div className="space-y-2">
                       <video
@@ -543,7 +545,7 @@ export function CounterConsole({ outletName }: { outletName: string }) {
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="w-full min-h-[52px] bg-[var(--ink)] text-[var(--bg)] text-sm font-semibold rounded-sm inline-flex items-center justify-center gap-2 hover:bg-[var(--accent)]"
+                      className="hh-press w-full min-h-[54px] bg-[#252722] text-[#FBFAF7] text-sm font-semibold rounded-full inline-flex items-center justify-center gap-2 hover:bg-[#3B3028]"
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" />
                       Start rear camera scan
@@ -559,7 +561,7 @@ export function CounterConsole({ outletName }: { outletName: string }) {
                     e.preventDefault();
                     lookupCode(manualInput);
                   }}
-                  className="border border-[var(--border)] bg-[var(--surface-raised)] p-4 rounded-sm space-y-3"
+                  className="border border-[var(--border-strong)]/80 bg-[#FBFAF7] p-5 rounded-[20px] space-y-3 shadow-[0_14px_30px_-24px_rgba(37,39,34,0.2)]"
                 >
                   <label htmlFor="manual-redeem" className="block text-sm font-semibold">
                     Or enter manual pass code
@@ -572,12 +574,12 @@ export function CounterConsole({ outletName }: { outletName: string }) {
                     placeholder="e.g. RD-K7M-4PX"
                     autoCapitalize="characters"
                     autoComplete="off"
-                    className="w-full min-h-[48px] px-3.5 border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-base rounded-sm"
+                    className="w-full min-h-[48px] px-4 border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-base rounded-xl focus:border-[#252722] focus:bg-[#FBFAF7]"
                   />
                   <button
                     type="submit"
                     disabled={checking || manualInput.trim().length < 4}
-                    className="w-full min-h-[46px] bg-[var(--accent)] text-[var(--bg)] text-sm font-semibold rounded-sm disabled:opacity-50"
+                    className="hh-press w-full min-h-[48px] bg-[#3B3028] text-[#FBFAF7] text-sm font-semibold rounded-full disabled:opacity-50"
                   >
                     {checking ? "Checking code…" : "Check pass"}
                   </button>
@@ -587,7 +589,7 @@ export function CounterConsole({ outletName }: { outletName: string }) {
 
             {/* Review screen before confirming redemption */}
             {lookup && redeemState.kind === "idle" && (
-              <div className="border border-[var(--border-strong)] bg-[var(--surface-raised)] p-5 rounded-sm space-y-4">
+              <div className="border border-[var(--border-strong)] bg-[#FBFAF7] p-6 rounded-[22px] space-y-4 shadow-[0_18px_36px_-22px_rgba(37,39,34,0.22)]">
                 <p
                   className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 inline-block rounded-sm ${
                     lookup.outcome === "ready"

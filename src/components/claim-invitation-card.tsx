@@ -95,7 +95,7 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
     <div className="min-h-screen bg-[var(--bg)] px-5 py-10 flex items-center justify-center">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <BrandLogo tone="dark" className="h-[17px] w-auto mx-auto" decorative />
+          <BrandLogo tone="dark" className="text-[20px] mx-auto" decorative />
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent)]">
             Return pass invitation
           </p>
@@ -105,7 +105,7 @@ export function ClaimInvitationCard(props: ClaimClientProps) {
         </div>
 
         {/* Warm printed ticket preview */}
-        <div className="hh-paper-card text-[var(--ink)] rounded-[24px] overflow-hidden border border-[#C9B99F] shadow-[0_20px_42px_-18px_rgba(33,27,23,0.28)]">
+        <div className="hh-paper-card text-[var(--ink)] rounded-[28px] overflow-hidden border border-[var(--border-strong)] shadow-[0_26px_54px_-24px_rgba(37,39,34,0.26)]">
           <div className="p-6 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
               Valid on your next visit

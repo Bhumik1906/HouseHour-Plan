@@ -48,14 +48,16 @@
   --accent-hover: #252722;
   --accent-bright: #aa765b;
   --accent-tint: #e9e4da;
-  --brass: #aa765b;
-  --gold: #aa765b;
-  --jade: #4f5544;
-  --jade-soft: #e6e8e0;
-  --eucalyptus: #777d69;
-  --eucalyptus-deep: #4f5544;
-  --eucalyptus-soft: #e6e8e0;
-  --terracotta: #85543c;
+  --brass: #a87153;
+  --brass-deep: #7f4f36;
+  --gold: #a87153;
+  --hero-cream: #f4f1ea;
+  --jade: #4e5642;
+  --jade-soft: #e6e9e0;
+  --eucalyptus: #6d755e;
+  --eucalyptus-deep: #4e5642;
+  --eucalyptus-soft: #e6e9e0;
+  --terracotta: #87533b;
   --terracotta-soft: #f2e8e2;
 
   /* Semantic feedback */
@@ -278,11 +280,11 @@ body {
   background-size: 96px 96px;
 }
 
-/* Subtle route settle — never blanks initial SSR paint */
+/* Subtle route settle — backwards fill only so fixed elements keep viewport scope */
 @keyframes hh-route-in {
   0% {
-    opacity: 0.92;
-    transform: translate3d(0, 4px, 0);
+    opacity: 0.9;
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
@@ -290,7 +292,7 @@ body {
   }
 }
 .hh-route-enter {
-  animation: hh-route-in 240ms var(--ease-ritual) both;
+  animation: hh-route-in 260ms var(--ease-ritual) backwards;
 }
 
 /* Physical stamp on confirmation */
@@ -413,4 +415,9 @@ body {
 
 .scroll-anchor {
   scroll-margin-top: 84px;
+}
+
+/* Zero-flash hide for return visits, deep links, and reduced motion before hydration */
+html[data-hh-intro-skip="1"] [data-testid="opening-intro"] {
+  display: none !important;
 }

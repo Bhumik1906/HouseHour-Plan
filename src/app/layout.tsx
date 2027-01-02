@@ -4,6 +4,7 @@ import "./globals.css";
 import { brandConfig } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { OpeningIntro } from "@/components/opening-intro";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -78,8 +79,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
+    <html
+      lang="en"
+      className={`${manrope.variable} ${instrumentSerif.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(location.pathname!=='/'||matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('hh_intro_seen_v6')==='1'){document.documentElement.setAttribute('data-hh-intro-skip','1');}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] antialiased">
+        <OpeningIntro />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
