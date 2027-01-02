@@ -74,7 +74,7 @@ export function ReportingExperience() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[24px] items-stretch">
           {/* Recorded platform metrics */}
-          <div className="lg:col-span-7 rounded-[20px] border border-[var(--border)] bg-[#F3F0E9] p-[24px] sm:p-[32px] space-y-[24px]">
+          <div className="lg:col-span-7 hh-glass-light hh-card-hover rounded-[22px] p-[24px] sm:p-[32px] space-y-[24px]">
             <div className="flex flex-wrap items-center justify-between gap-[10px] pb-[16px] border-b border-[var(--border)]">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4F5544]">
@@ -126,7 +126,7 @@ export function ReportingExperience() {
           </div>
 
           {/* Matched-window aggregate bill comparison */}
-          <div className="lg:col-span-5 rounded-[20px] border border-[var(--border)] bg-[#F3F0E9] p-[24px] sm:p-[32px] flex flex-col justify-between gap-[20px]">
+          <div className="lg:col-span-5 hh-glass-light hh-card-hover rounded-[22px] p-[24px] sm:p-[32px] flex flex-col justify-between gap-[20px]">
             <div className="space-y-[6px]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#85543C]">
                 Owner-entered aggregate bill counts

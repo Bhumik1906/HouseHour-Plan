@@ -87,7 +87,7 @@ export function BudgetEngineSection() {
           </p>
         </div>
 
-        <div className="rounded-[20px] border border-[var(--border-strong)]/70 bg-[#FBFAF7] p-[24px] sm:p-[36px] space-y-[32px] shadow-[0_18px_40px_-30px_rgba(37,39,34,0.2)]">
+        <div className="hh-glass-light hh-card-hover rounded-[22px] p-[24px] sm:p-[36px] space-y-[32px]">
           {/* Equation bar */}
           <div className="flex flex-wrap items-center justify-between gap-[14px] pb-[20px] border-b border-[var(--border)]">
             <div className="font-mono text-[12.5px] sm:text-[13.5px] text-[#252722] flex flex-wrap items-center gap-[8px] tabular-nums">

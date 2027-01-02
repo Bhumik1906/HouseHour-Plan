@@ -269,7 +269,7 @@ export function ThreeSceneStory() {
           </div>
 
           {/* Desktop active visual stage */}
-          <div className="hidden lg:flex lg:col-span-7 relative rounded-[22px] overflow-hidden border border-[rgba(243,240,233,0.14)] min-h-[430px] items-center justify-center p-[40px]">
+          <div className="hidden lg:flex lg:col-span-7 relative rounded-[24px] overflow-hidden border border-[rgba(243,240,233,0.16)] min-h-[430px] items-center justify-center p-[40px] hh-card-hover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={active.image}

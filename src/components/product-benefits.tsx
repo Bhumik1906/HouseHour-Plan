@@ -7,7 +7,7 @@ const DIFFERENTIATORS = [
     title: "Hard caps enforced in integer paise.",
     copy: "Set one owner-approved rupee limit before launching. Reservations happen inside an atomic server check, so two simultaneous claims against the final ₹20 can never overspend.",
     artifact: (
-      <div className="rounded-[14px] border border-[var(--border)] bg-[#FBFAF7] p-[18px] space-y-[10px]">
+      <div className="hh-glass-light hh-card-hover rounded-[16px] p-[18px] space-y-[10px]">
         <div className="flex justify-between text-[12px] font-semibold tabular-nums">
           <span className="text-[#5A5D54]">Server-enforced limit</span>
           <span className="text-[#252722]">₹1,200</span>
@@ -29,7 +29,7 @@ const DIFFERENTIATORS = [
     title: "90-second invites. One-time confirmation.",
     copy: "Invitations expire after 90 seconds if unclaimed and cannot be claimed twice. Return passes lock their original terms and reject duplicate scans or wrong-outlet attempts.",
     artifact: (
-      <div className="rounded-[14px] border border-[var(--border)] bg-[#FBFAF7] p-[18px] flex items-center justify-between gap-[12px]">
+      <div className="hh-glass-light hh-card-hover rounded-[16px] p-[18px] flex items-center justify-between gap-[12px]">
         <div className="space-y-[2px]">
           <p className="text-[13px] font-semibold text-[#252722]">Second scan blocked</p>
           <p className="text-[12px] text-[#5A5D54]">Unique redemption constraint enforced</p>
@@ -47,7 +47,7 @@ const DIFFERENTIATORS = [
     title: "No app, no account, no phone number.",
     copy: "Guests open the pass with an opaque token and save it straight in their mobile browser. Counter staff confirm paid orders in seconds with QR scanning or a backup code.",
     artifact: (
-      <div className="rounded-[14px] border border-[var(--border)] bg-[#FBFAF7] p-[18px] space-y-[10px]">
+      <div className="hh-glass-light hh-card-hover rounded-[16px] p-[18px] space-y-[10px]">
         <div className="flex flex-wrap gap-[6px] text-[11px] font-semibold">
           <span className="px-[10px] py-[4px] rounded-full bg-[#EDE9E0] text-[#252722]">No app install</span>
           <span className="px-[10px] py-[4px] rounded-full bg-[#EDE9E0] text-[#252722]">No OTP / login</span>
@@ -65,7 +65,7 @@ const DIFFERENTIATORS = [
     title: "Built for real counters, reported honestly.",
     copy: "Schedules run strictly in Asia/Kolkata (IST) with start-inclusive, end-exclusive boundaries. No automatic POS integration is required or claimed — staff confirm paid orders manually.",
     artifact: (
-      <div className="rounded-[14px] border border-[var(--border)] bg-[#FBFAF7] p-[18px] space-y-[8px] font-mono text-[11.5px] tabular-nums">
+      <div className="hh-glass-light hh-card-hover rounded-[16px] p-[18px] space-y-[8px] font-mono text-[11.5px] tabular-nums">
         <div className="flex justify-between text-[#5A5D54]">
           <span>Timezone</span>
           <span className="text-[#252722] font-semibold">Asia/Kolkata (IST)</span>

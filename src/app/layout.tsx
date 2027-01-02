@@ -87,7 +87,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(location.pathname!=='/'||matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('hh_intro_seen_v6')==='1'){document.documentElement.setAttribute('data-hh-intro-skip','1');}}catch(e){}})();`,
+            __html: `(function(){try{if(location.pathname!=='/'||matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('hh_intro_seen_v7')==='1'){document.documentElement.setAttribute('data-hh-intro-skip','1');}}catch(e){}})();`,
           }}
         />
       </head>

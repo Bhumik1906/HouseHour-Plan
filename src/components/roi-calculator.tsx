@@ -91,7 +91,7 @@ export function RoiCalculator() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-[24px] lg:gap-[32px] items-stretch">
           {/* Inputs panel */}
-          <div className="lg:col-span-7 rounded-[24px] border border-[var(--border)] bg-[var(--surface-raised)] p-[24px] sm:p-[32px] space-y-[24px]">
+          <div className="lg:col-span-7 hh-glass-light hh-card-hover rounded-[22px] p-[24px] sm:p-[32px] space-y-[24px]">
             <div className="space-y-[10px]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
                 Service fee preset
@@ -157,7 +157,7 @@ export function RoiCalculator() {
           {/* Sleek dark-ink numerical dashboard output */}
           <div
             aria-live="polite"
-            className="on-dark lg:col-span-5 rounded-[20px] bg-[#252722] text-[#F3F0E9] p-[26px] sm:p-[32px] flex flex-col justify-between gap-[22px]"
+            className="on-dark lg:col-span-5 hh-glass-dark hh-card-hover rounded-[22px] text-[#F3F0E9] p-[26px] sm:p-[32px] flex flex-col justify-between gap-[22px]"
           >
             <div className="space-y-[18px]">
               <div className="flex items-center justify-between gap-[8px]">

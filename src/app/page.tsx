@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroSection } from "@/components/hero-section";
+import { MarqueeStrip } from "@/components/marquee-strip";
 import { V2InteractiveDemo } from "@/components/v2-interactive-demo";
 import { ThreeSceneStory } from "@/components/three-scene-story";
 import { BudgetEngineSection } from "@/components/budget-engine";
@@ -8,7 +9,7 @@ import { ProductBenefits } from "@/components/product-benefits";
 import { ReportingExperience } from "@/components/reporting-experience";
 import { RoiCalculator } from "@/components/roi-calculator";
 import { SolutionsSection } from "@/components/solutions-section";
-import { MagneticWrap } from "@/components/motion-primitives";
+import { MagneticWrap, ParallaxLayer } from "@/components/motion-primitives";
 import {
   PLANS,
   AUTOMATE_PRICE_PAISE,
@@ -55,8 +56,11 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      {/* 1–2. Navigation (in layout) + Warm Editorial Hero */}
+      {/* 1–2. Navigation (in layout) + Minimal Glass Hero */}
       <HeroSection />
+
+      {/* Slim GPU marquee strip */}
+      <MarqueeStrip tone="light" />
 
       {/* 3. Product Preview — OWNER | STAFF | GUEST interactive simulator */}
       <V2InteractiveDemo embedded />
@@ -100,7 +104,8 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="lg:col-span-6 rounded-[18px] border border-dashed border-[#BFB7A8] hh-paper-card p-[24px] sm:p-[28px] space-y-[12px]">
+            <ParallaxLayer speed={-0.04} className="lg:col-span-6">
+              <div className="hh-glass-light hh-card-hover rounded-[20px] border border-dashed border-[#BFB7A8] p-[24px] sm:p-[28px] space-y-[12px]">
               <div className="flex items-center justify-between gap-[8px]">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4F5544]">
                   Illustrative 30-day example
@@ -127,7 +132,8 @@ export default function HomePage() {
                 Your café funds its own rewards separately. No payment is collected when
                 submitting a pilot enquiry, and enquiries never automatically enrol an outlet.
               </p>
-            </div>
+              </div>
+            </ParallaxLayer>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-[20px] items-stretch">
@@ -136,10 +142,10 @@ export default function HomePage() {
               return (
                 <div
                   key={tier.slug}
-                  className={`rounded-[20px] p-[26px] sm:p-[32px] flex flex-col justify-between gap-[24px] ${
+                  className={`hh-card-hover rounded-[22px] p-[26px] sm:p-[32px] flex flex-col justify-between gap-[24px] ${
                     featured
-                      ? "on-dark bg-[#252722] text-[#F3F0E9]"
-                      : "border border-[var(--border-strong)]/80 bg-[#FBFAF7] text-[#252722]"
+                      ? "on-dark hh-glass-dark text-[#F3F0E9]"
+                      : "hh-glass-light text-[#252722]"
                   }`}
                 >
                   <div className="space-y-[20px]">
@@ -269,6 +275,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Subtle dark marquee before closing call-to-action */}
+      <MarqueeStrip tone="dark" />
 
       {/* 12. Final CTA */}
       <section className="w-full py-[84px] sm:py-[120px] bg-[#FBFAF7] text-[#252722]">

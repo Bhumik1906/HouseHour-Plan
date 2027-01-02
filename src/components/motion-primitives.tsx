@@ -135,3 +135,62 @@ export function MagneticWrap({
     </div>
   );
 }
+
+/**
+ * Lightweight GPU-only vertical parallax wrapper.
+ * Throttled via requestAnimationFrame; disabled on mobile and reduced motion.
+ */
+export function ParallaxLayer({
+  children,
+  speed = 0.06,
+  className = "",
+}: {
+  children: React.ReactNode;
+  speed?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [offsetY, setOffsetY] = useState(0);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (mq?.matches) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el || window.innerWidth < 1024) {
+        setOffsetY(0);
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const centerDelta = r.top + r.height / 2 - window.innerHeight / 2;
+      const clamped = Math.max(-28, Math.min(28, centerDelta * speed));
+      setOffsetY(clamped);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [speed]);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        transform: `translate3d(0, ${offsetY.toFixed(1)}px, 0)`,
+        willChange: "transform",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
